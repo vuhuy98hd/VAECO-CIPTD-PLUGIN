@@ -1,0 +1,4 @@
+interface:
+  display_name: "Phân tổ hỏng hóc KPN"
+  short_description: "Phân tổ KPN/FINDING CAB và xuất Excel có lý do"
+  default_prompt: "Dùng $phan-to-hong-hoc-kpn phân tổ file Excel KPN/FINDING CAB tôi cung cấp theo bộ quy tắc đã cấu hình."

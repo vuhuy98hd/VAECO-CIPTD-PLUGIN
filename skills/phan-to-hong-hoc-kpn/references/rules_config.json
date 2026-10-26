@@ -1,0 +1,416 @@
+{
+  "version": "2026-08-14",
+  "classification_columns": [
+    "Tổ đề xuất",
+    "REF (TAG NAME)",
+    "Nhóm hỏng hóc",
+    "Rule ID",
+    "Keyword khớp",
+    "Độ tin cậy",
+    "Tổ trưởng",
+    "MP phụ trách",
+    "Hàng ghế nhận diện",
+    "Khoang nhận diện"
+  ],
+  "teams": {
+    "LPPC": {
+      "team": "Tổ Laminate - Paint - Placard - Composite",
+      "lead": "Bùi Tuấn Quang",
+      "mp": "Đinh Khắc Tiệp"
+    },
+    "IFE": {
+      "team": "Tổ IFE",
+      "lead": "Thái Hồng Sơn",
+      "mp": "Trần Quang Vinh"
+    },
+    "RTVD": {
+      "team": "Tổ rèm - thảm - vỏ ghế - NTF - Da",
+      "lead": "Hoàng Bình Minh",
+      "mp": "Đỗ Đức Công"
+    },
+    "SAFRAN": {
+      "team": "Tổ ghế C",
+      "lead": "Đoàn Minh Tuấn",
+      "mp": "Bùi Tiến Mạnh"
+    },
+    "CCYD": {
+      "team": "Tổ ghế C",
+      "lead": "Đoàn Minh Tuấn",
+      "mp": "Bùi Tiến Mạnh"
+    },
+    "YSEAT": {
+      "team": "Tổ ghế Y",
+      "lead": "Lê Văn Vinh",
+      "mp": "Hồ Quang; Đinh Tuấn Hiệp"
+    },
+    "GALA": {
+      "team": "Tổ Galley - Lavatory",
+      "lead": "Nguyễn Trần Duy",
+      "mp": "Cao Văn Bình; Vũ Quang Huy"
+    },
+    "OTHER": {
+      "team": "Tổ other",
+      "lead": "Nguyễn Kim Tuấn",
+      "mp": "Phùng Huy Quang"
+    },
+    "REVIEW": {
+      "team": "Cần rà soát thủ công",
+      "lead": "",
+      "mp": ""
+    }
+  },
+  "rules": [
+    {
+      "priority": 10,
+      "id": "LPPC-LAM-01",
+      "ref": "LPPC",
+      "group": "Laminate",
+      "description": "Bong, tróc, rộp, nứt bề mặt laminate.",
+      "scope": "Toàn bộ cabin, ưu tiên trước rule ghế/galley/lav.",
+      "include_regex": "\\bLAMINATE\\b|LAMINAT|LAMNATE",
+      "exclude_regex": "",
+      "include_friendly": "laminate; laminat; lamnate",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 20,
+      "id": "LPPC-PLA-01",
+      "ref": "LPPC",
+      "group": "Placard/Decal/Label",
+      "description": "Mờ, mất chữ, bong/thiếu/mờ placard, decal, tem nhãn.",
+      "scope": "Toàn bộ cabin.",
+      "include_regex": "\\bPLACARD\\b|\\bDECAL\\b|\\bLABEL\\b|STICKER|MARKING",
+      "exclude_regex": "",
+      "include_friendly": "placard; decal; label; sticker; marking",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 30,
+      "id": "LPPC-PNT-01",
+      "ref": "LPPC",
+      "group": "Paint",
+      "description": "Bong sơn, trầy xước, phai màu sơn.",
+      "scope": "Toàn bộ cabin.",
+      "include_regex": "\\bPAINT\\b|PAINT\\s+PEEL|PEEL(?:ED|ING)?\\s+OFF|SCRATCH(?:ED|ES)?|DISCOLOR",
+      "exclude_regex": "\\bTOUCH\\s*SCREEN\\b",
+      "include_friendly": "paint; paint peel; peeled/peeling off; scratch/scratched; discolor",
+      "exclude_friendly": "touch screen",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 40,
+      "id": "RTVD-NTF-01",
+      "ref": "RTVD",
+      "group": "NTF",
+      "description": "NTF galley/lav hoặc hỏng hóc ghi nhận NTF.",
+      "scope": "Ưu tiên trước galley/lav khi có keyword NTF.",
+      "include_regex": "\\bNTF\\b|NO\\s+TROUBLE\\s+FOUND",
+      "exclude_regex": "",
+      "include_friendly": "NTF; no trouble found",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 50,
+      "id": "RTVD-CUR-01",
+      "ref": "RTVD",
+      "group": "Rèm",
+      "description": "Rèm và chi tiết liên quan: thanh treo, hook, cover rèm.",
+      "scope": "Cabin curtain/partition curtain.",
+      "include_regex": "\\bCURTAINS?\\b|CURTAIN\\s+HOOK|CURTAIN\\s+RAIL|DRAPE|SNAP-ASSY",
+      "exclude_regex": "",
+      "include_friendly": "curtain/curtains; curtain hook; curtain rail; drape; snap-assy",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 60,
+      "id": "RTVD-CAR-01",
+      "ref": "RTVD",
+      "group": "Thảm",
+      "description": "Thảm khoang khách, buồng lái, buồng nghỉ.",
+      "scope": "Cabin/cockpit/crew-rest carpet.",
+      "include_regex": "\\bCARPETS?\\b|FLOOR\\s+MAT|FLOOR\\s+COVERING|TEXTILE\\s+FLOOR\\s+COVERING|JOINSTRIP\\s+FLOOR",
+      "exclude_regex": "",
+      "include_friendly": "carpet/carpets; floor mat; floor covering; textile floor covering; joinstrip floor",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 70,
+      "id": "RTVD-LEA-01",
+      "ref": "RTVD",
+      "group": "Da",
+      "description": "Chi tiết da: armcap da, magazine pocket da, seat belt da.",
+      "scope": "Trừ ghế C A350/B787 nếu không phải vỏ/da rời.",
+      "include_regex": "\\bLEATHER\\b|LEATHER\\s+ARM\\s*CAP|LEATHER\\s+ARMCAP|LEATHER\\s+MAGAZINE\\s+POCKET",
+      "exclude_regex": "\\bSVDU\\b|\\bMONITOR\\b|\\bIFE\\b",
+      "include_friendly": "leather; leather arm cap/armcap; leather magazine pocket",
+      "exclude_friendly": "SVDU; monitor; IFE; armcap không có leather",
+      "confidence": "Trung bình",
+      "row_rule": false
+    },
+    {
+      "priority": 80,
+      "id": "RTVD-COV-01",
+      "ref": "RTVD",
+      "group": "Vỏ ghế",
+      "description": "Vỏ ghế, dress cover, bottom/backrest/headrest cover, áo ghế bẩn/ướt/rách.",
+      "scope": "Code C/S và mọi dòng có seat cover; ưu tiên trước các rule tổ ghế.",
+      "include_regex": "SEAT\\s+COVER|COVER\\s+SEAT|COVER\\s+SEAR|COVER\\s+AT\\s+SEATS?|BOTTOM\\s+COVER|BOTTOM\\s+[YC]\\b|BACKREST\\s+COVER|HEADREST\\s+COVER|DRESS\\s+COVER|CUSHION\\s+COVER|COVER\\s+KIT|BT\\s+COVER|SEAT\\s+BOTTOM\\s+COVERS?",
+      "exclude_regex": "TRACK\\s+COVER|SEAT\\s+TRACK\\s+COVER",
+      "include_friendly": "seat cover; cover seat; cover sear; cover at seat/seats; bottom cover; bottom Y/C; backrest cover; headrest cover; dress cover; cushion cover; cover kit; BT cover; seat bottom cover",
+      "exclude_friendly": "track cover; seat track cover",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 85,
+      "id": "SEAT-Y-MONITOR-HW-01",
+      "ref": "YSEAT",
+      "group": "Ghế Y - monitor hardware",
+      "description": "Monitor/SVDU tại vị trí ghế bị lỏng, hỏng vít, bezel/latch/khung cơ khí.",
+      "scope": "Áp dụng cho hỏng hóc cơ khí của monitor tại vị trí ghế; lỗi điện tử/AVOD/IFE vẫn thuộc Tổ IFE.",
+      "include_regex": "(MONITOR|SVDU).*(POS|SEAT|\\b\\d{1,2}[A-K]{1,6}\\b).*(LOOSEN|LOOSE|SCREW|BEZEL|LATCH|BRACKET)|(LOOSEN|LOOSE|SCREW|BEZEL|LATCH|BRACKET).*(MONITOR|SVDU).*(POS|SEAT|\\b\\d{1,2}[A-K]{1,6}\\b)",
+      "exclude_regex": "AVOD|BITE\\s+TEST|NO\\s+AVOD|NOT\\s+WORKING|INOP|POOR\\s+QUALITY|AUDIO\\s+VIDEO|AIR\\s*SHOW|MEDIA\\s+CYCLE",
+      "include_friendly": "monitor/SVDU tại POS/SEAT/vị trí ghế + loosen/loose/screw/bezel/latch/bracket",
+      "exclude_friendly": "AVOD; BITE test; no AVOD; not working; inop; poor quality; audio video; air show; media cycle",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 90,
+      "id": "IFE-SYS-01",
+      "ref": "IFE",
+      "group": "IFE",
+      "description": "Hệ thống giải trí: SVDU, monitor, AVOD, handset, headset, media cycle, USB/power IFE.",
+      "scope": "Trừ seat cover/placard/laminate liên quan ghế.",
+      "include_regex": "\\bIFE\\b|\\bSVDU\\b|\\bAVOD\\b|\\bMONITORS?\\b|\\bSCREEN\\b|\\bHANDSET\\b|\\bHEADSET\\b|MEDIA\\s+CYCLE|MICRO\\s*SD|USB|POWER\\s+OUTLET|\\bPED\\b|\\bICMT\\b|\\bTPCU\\b|\\bPCU\\b|\\bWIFI\\b|\\bCWAP\\b|CONNECTIVITY\\s+SERVICE|\\bVCC\\b|IN-FLIGHT\\s+ENTERTAINMENT|VIDEO\\s+SYSTEM|AUDIO\\s+VIDEO|MAIN\\s+MUX|AIR\\s*SHOW|\\bCP\\s+CANT\\s+BOOT\\b|\\bCP\\s+CAN'?T\\s+BOOT\\b",
+      "exclude_regex": "SEAT\\s+COVER|BOTTOM\\s+COVER|BACKREST\\s+COVER",
+      "include_friendly": "IFE; SVDU; AVOD; monitor/monitors; screen; handset; headset; media cycle; micro SD; USB; power outlet; PED; ICMT; TPCU; PCU; WIFI; CWAP; connectivity service; VCC; in-flight entertainment; video system; audio video; main mux; air show; CP can't boot",
+      "exclude_friendly": "seat cover; bottom cover; backrest cover",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 100,
+      "id": "GALA-LAV-01",
+      "ref": "GALA",
+      "group": "Galley/Lavatory",
+      "description": "Thiết bị và chức năng khu vực galley/lavatory.",
+      "scope": "Code G/T; loại trừ FAK, life vest, placard, laminate, NTF.",
+      "include_regex": "\\bGALLEY\\b|\\bLAV\\b|LAVATORY|TOILET|WASTE\\s+BIN|TRASH\\s+BIN|BOILER|OVEN|COFFEE|CHILLER|WATER\\s+HEATER|FAUCET|BASIN|DRAIN|SOAP|TROLLEY|CART|PIVOT\\s+DIVIDER|LATCH\\s+OF\\s+WASTE\\s+BIN",
+      "exclude_regex": "\\bFAK\\b|FIRST\\s+AID|LIFE\\s+VEST|\\bEMK\\b|\\bPLACARD\\b|\\bDECAL\\b|\\bNTF\\b",
+      "include_friendly": "galley; lav/lavatory; toilet; waste bin; trash bin; boiler; oven; coffee; chiller; water heater; faucet; basin; drain; soap; trolley/cart; pivot divider; latch of waste bin",
+      "exclude_friendly": "FAK; first aid; life vest; EMK; placard; decal; NTF",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 105,
+      "id": "SEAT-Y-LIFE-VEST-DOOR-01",
+      "ref": "YSEAT",
+      "group": "Ghế Y - life vest door/seat belt",
+      "description": "Seal/door/box life vest theo vị trí ghế và seat belt hành khách theo vị trí ghế.",
+      "scope": "Ưu tiên trước emergency/safety khi lỗi nằm trên door/box/seal life vest hoặc seat belt tại vị trí ghế hành khách.",
+      "include_regex": "LIFE\\s*VEST\\s+DOOR|DOOR\\s+LIFE\\s*VEST|SEAL\\s+OF\\s+LIFE\\s*VEST|SEAL\\s+OF\\s+LIFEVEST|LIFEVEST\\s+(?:DOOR|BOX)|SEAT\\s*BELT\\s+AT\\s+SEAT|SEATBELT\\s+AT\\s+SEAT",
+      "exclude_regex": "INFAN(?:T)?|EXTENSION|SAFETY\\s*BELT|SAFETYBELT",
+      "include_friendly": "life vest door; door life vest; seal of life vest/lifevest; lifevest door/box; seat belt/seatbelt at seat",
+      "exclude_friendly": "infant; extension; safety belt/safetybelt",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 110,
+      "id": "OTH-SAF-01",
+      "ref": "OTHER",
+      "group": "Thiết bị khẩn nguy/hỗ trợ khai thác",
+      "description": "FAK, medical kit, EMK, life vest, infant belt, stretcher, strap, oxygen, PBE.",
+      "scope": "Bao gồm Code R/MF/K/L hoặc keyword thiết bị emergency/safety.",
+      "include_regex": "\\bFAK\\b|F\\.A\\.K|FIRST\\s+AID|MEDICAL\\s+KIT|MEDIACL\\s+KIT|DOCTOR\\s+KIT|\\bEMK\\b|E\\.M\\.K|EMERGENCY\\s+KIT|EMERGENCY\\s+EQUIPMENT|EMEGENCY\\s+EQUIPMENT|EMERGENCY\\s+DESCENT|LIFE\\s*VEST|LIFEVEST|INFAN(?:T)?\\s+(?:SEAT\\s*)?BELT|INFAN(?:T)?\\s+SEATBELT|INFAN(?:T)?\\s+SAFETY\\s+BELT|EXTENSION\\s+(?:SEAT)?BELT|EXTENSION\\s+SAFETBELT|SAFETBELT|SEATBELT\\s+MISSING|SAFETY\\s*BELT|SAFETYBELT|SECURITY\\s+STRAP|STRETCHER|BABY\\s+BASSINET|BASSINET|DEFIBRILLATOR|OXYGEN|\\bOXY\\b|\\bPBE\\b|\\bPEB\\b|MEGAPHONE|ESCAPE\\s+ROPE|SAFETY\\s+DEMO|\\bUPK\\b|SURVIVAL(?:[-\\s]+KIT)?|FLASH\\s*LIGHT|FLASHLIGHT|FLAST\\s+LIGHT|RAFT\\s+LIFE|SMOKE\\s+MASK|\\bAXE\\b|\\bGLOVES\\b|DAY[-\\s]*TR[O0]I|\\bEEL\\b",
+      "exclude_regex": "LIFE\\s*VEST\\s+DOOR|DOOR\\s+LIFE\\s*VEST|SEAL\\s+OF\\s+LIFE\\s*VEST|SEAL\\s+OF\\s+LIFEVEST|LIFEVEST\\s+(?:DOOR|BOX)|SEAT\\s*BELT\\s+AT\\s+SEAT|SEATBELT\\s+AT\\s+SEAT",
+      "include_friendly": "FAK/F.A.K; first aid; medical kit/doctor kit; EMK/E.M.K; emergency kit/equipment/descent; life vest/lifevest; infant belt/seatbelt/safety belt/safetybelt; extension belt/seatbelt; security strap; stretcher; baby bassinet/bassinet; defibrillator; oxygen/OXY; PBE/PEB; megaphone; escape rope; safety demo; UPK; survival; flash light/flashlight/flast light; raft life; smoke mask; axe; gloves; day troi/daytr0i; EEL",
+      "exclude_friendly": "life vest door/box/seal; seat belt/seatbelt at seat",
+      "confidence": "Cao",
+      "row_rule": false
+    },
+    {
+      "priority": 111,
+      "id": "OTH-CAB-01",
+      "ref": "OTHER",
+      "group": "Cabin khác",
+      "description": "Đèn cabin/ceiling light, overhead bin, door/bin/latch/panel và hỏng hóc cabin không thuộc các tổ trên.",
+      "scope": "Rule dự phòng cho cabin support/general.",
+      "include_regex": "CEILING\\s*LIGHT|CELLING\\s*LIGHT|CIELING\\s*LINGHT|CABIN\\s+LIGHT|READING\\s+LIGHT|LIGHT\\s+ASSY|\\bLAMP\\b|OVERHEAD\\s+BIN|OVH\\s+BIN|OVH\\s+DOOR|STOWAGE|BIN\\s+DOOR|DOOR\\s+BIN|DOOR\\s+LATCH|PANEL|HANDLE|HINGE|\\bLOCK\\b|\\bLATCH\\b|STRIKER|POCKET\\s+DOOR|BLIND\\s+ROLLER|ROLLER\\s+BLIND|FIX\\s+WINDOW|COVER\\s+UNDER\\s+PATITION|COVER\\s+UNDER\\s+PARTITION|CHECK\\s+ALL\\s+CABIN|CABIN\\s+SYS\\s+CHK|SUPPORT\\s+ACTIVE|SUNVISOR|CLEAN(?:ING)?\\s+CABIN|CLEAN\\s+CABIN",
+      "exclude_regex": "\\bGALLEY\\b|\\bLAV\\b|WASTE\\s+BIN|\\bFAK\\b|LIFE\\s+VEST|RECLINE|TRAY\\s+TABLE|FOODTRAY|ARM\\s*CAP|ARMCAP|HYDROLOCK|ULTRALOC|LITERATURE\\s+POCKET|ATTENDANT\\s+SEAT|F/O\\s+SEAT|COCKPIT\\s+SEAT|CAPT(?:AIN)?\\s+SEAT",
+      "include_friendly": "ceiling light/celling light/cieling linght; cabin light; reading light; light assy; lamp; overhead bin/OVH bin/OVH door; stowage; bin door/door bin; door latch; panel; handle; hinge; lock; latch; striker; pocket door; blind/roller blind; fix window; cover under partition; check all cabin; cabin system check; support active; sunvisor; clean/cleaning cabin",
+      "exclude_friendly": "galley; lav; waste bin; FAK; life vest; recline; tray table; foodtray; armcap; hydrolock; ultraloc; literature pocket; attendant/F/O/cockpit/captain seat",
+      "confidence": "Trung bình",
+      "row_rule": false
+    },
+    {
+      "priority": 112,
+      "id": "SEAT-C-ROW-01",
+      "ref": "CCYD",
+      "group": "Khoang C theo hàng ghế",
+      "description": "Phân tổ ghế C khi nhận diện vị trí hàng ghế thuộc khoang C theo từng dòng tàu.",
+      "scope": "A350/B787 hàng 1-8; A321 CEO hàng 1-4; A321 NEO hàng 1-2.",
+      "include_regex": "SEAT|SEATROW|ROW|POS|SEAT\\s+BACK|OVERHEAD\\s+LOCKER|\\b\\d{1,3}[A-K]{1,6}\\b",
+      "exclude_regex": "",
+      "include_friendly": "AC Type A350/B787: hàng 1-8; A321 CEO: hàng 1-4; A321 NEO: hàng 1-2",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": true
+    },
+    {
+      "priority": 113,
+      "id": "SEAT-C-YD-ROW-01",
+      "ref": "CCYD",
+      "group": "Khoang YD theo hàng ghế",
+      "description": "Phân tổ ghế C khi nhận diện vị trí hàng ghế thuộc khoang YD.",
+      "scope": "A350/B787 hàng 10-15.",
+      "include_regex": "SEAT|SEATROW|ROW|POS|SEAT\\s+BACK|OVERHEAD\\s+LOCKER|\\b\\d{1,3}[A-K]{1,6}\\b",
+      "exclude_regex": "",
+      "include_friendly": "AC Type A350/B787: hàng 10-15",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": true
+    },
+    {
+      "priority": 114,
+      "id": "SEAT-Y-ROW-01",
+      "ref": "YSEAT",
+      "group": "Khoang Y theo hàng ghế",
+      "description": "Phân tổ ghế Y khi nhận diện vị trí hàng ghế thuộc khoang Y.",
+      "scope": "A350/B787 hàng 16 trở lên; A321 CEO hàng 5 trở lên; A321 NEO hàng 3 trở lên; A320/ATR72/B22x/#N/A có vị trí ghế cabin.",
+      "include_regex": "SEAT|SEATROW|ROW|POS|SEAT\\s+BACK|OVERHEAD\\s+LOCKER|\\b\\d{1,3}[A-K]{1,6}\\b",
+      "exclude_regex": "",
+      "include_friendly": "AC Type A350/B787: hàng 16 trở lên; A321 CEO: hàng 5 trở lên; A321 NEO: hàng 3 trở lên; A320/ATR72/B22x/#N/A: mọi hàng cabin nhận diện được",
+      "exclude_friendly": "",
+      "confidence": "Cao",
+      "row_rule": true
+    },
+    {
+      "priority": 120,
+      "id": "SEAT-C-SAF-01",
+      "ref": "SAFRAN",
+      "group": "Ghế C Safran A350/B787",
+      "description": "Hỏng hóc chức năng ghế C trên đội A350/B787.",
+      "scope": "Không bao gồm vỏ ghế, laminate, placard, IFE.",
+      "include_regex": "(A350|B787|787|350).*(SEAT|RECLINE|MEAL\\s+TABLE|TRAY\\s+TABLE|ARMREST|FOOTREST|LEGREST|SHROUD|SEATBACK|CONTROL\\s+BUTTON|TRACK\\s+COVER)|CMM\\s+25-03|CMM\\s+25-26",
+      "exclude_regex": "SEAT\\s+COVER|BOTTOM\\s+COVER|BACKREST\\s+COVER|DRESS\\s+COVER|\\bSVDU\\b|\\bMONITOR\\b|\\bIFE\\b|\\bPLACARD\\b|\\bLAMINATE\\b|ATTENDANT\\s+SEAT|F/O\\s+SEAT|COCKPIT\\s+SEAT|CAPT(?:AIN)?\\s+SEAT",
+      "include_friendly": "A350/B787 + seat/recline/meal table/tray table/armrest/footrest/legrest/shroud/seatback/control button/track cover; CMM 25-03; CMM 25-26",
+      "exclude_friendly": "seat cover; bottom cover; backrest cover; dress cover; SVDU; monitor; IFE; placard; laminate; attendant/F/O/cockpit/captain seat",
+      "confidence": "Trung bình",
+      "row_rule": false
+    },
+    {
+      "priority": 130,
+      "id": "SEAT-C-CCYD-01",
+      "ref": "CCYD",
+      "group": "Ghế C đội còn lại/Ghế YD",
+      "description": "Ghế C đội còn lại hoặc YD/Premium Economy, trừ vỏ ghế và IFE.",
+      "scope": "Ưu tiên cho YD, premium, business/C-class không thuộc rule Safran.",
+      "include_regex": "\\bYD\\b|YD-CLASS|PREMIUM\\s+ECONOMY|BUSINESS\\s+CLASS|\\bC-CLASS\\b|\\bC\\s+CLASS\\b",
+      "exclude_regex": "SEAT\\s+COVER|BOTTOM\\s+COVER|BACKREST\\s+COVER|DRESS\\s+COVER|\\bSVDU\\b|\\bMONITOR\\b|\\bIFE\\b",
+      "include_friendly": "YD; YD-class; premium economy; business class; C-class/C class",
+      "exclude_friendly": "seat cover; bottom cover; backrest cover; dress cover; SVDU; monitor; IFE",
+      "confidence": "Trung bình",
+      "row_rule": false
+    },
+    {
+      "priority": 140,
+      "id": "SEAT-Y-01",
+      "ref": "YSEAT",
+      "group": "Ghế Y",
+      "description": "Hỏng hóc chức năng ghế Y/ghế tiếp viên/ghế cockpit: recline, tray/meal table, armrest, shroud, track cover.",
+      "scope": "Không bao gồm vỏ ghế, armcap da, laminate, placard, IFE.",
+      "include_regex": "\\bSEAT\\b|SEATBACK|RECLINE|MEAL\\s+TABLE|TRAY\\s+TABLE|FOODTRAY|ARMREST|ARM\\s*CAP|ARMCAP|HYDROLOCK|ULTRALOC|FOOTREST|LEGREST|SHROUD|LITERATURE\\s+POCKET|LITETURAL\\s+POCKET|SEAT\\s+TRACK\\s+COVER|TRACK\\s+COVER|SEAT\\s+BELT|SEATBELT|CUSHION|HEADREST|ATTENDANT\\s+SEAT|F/O\\s+SEAT|COCKPIT\\s+SEAT|CAPT(?:AIN)?\\s+SEAT",
+      "exclude_regex": "SEAT\\s+COVER|BOTTOM\\s+COVER|BACKREST\\s+COVER|DRESS\\s+COVER|CUSHION\\s+COVER|\\bSVDU\\b|\\bMONITOR\\b|\\bIFE\\b|\\bPLACARD\\b|\\bLAMINATE\\b|\\bLEATHER\\b|LIFE\\s+VEST|INFANT",
+      "include_friendly": "seat; seatback; recline; meal table; tray table; foodtray; armrest/armcap; hydrolock; ultraloc; literature pocket/litetural pocket; footrest; legrest; shroud; seat track cover; track cover; seat belt/seatbelt; cushion; headrest; attendant seat; F/O/cockpit/captain seat",
+      "exclude_friendly": "seat cover; bottom cover; backrest cover; dress cover; cushion cover; SVDU; monitor; IFE; placard; laminate; leather; life vest; infant",
+      "confidence": "Trung bình",
+      "row_rule": false
+    },
+    {
+      "priority": 999,
+      "id": "REV-UNK-01",
+      "ref": "REVIEW",
+      "group": "Chưa phân loại",
+      "description": "Không khớp rule; cần rà soát thủ công và bổ sung keyword.",
+      "scope": "Các dòng còn lại sau toàn bộ rule.",
+      "include_regex": ".*",
+      "exclude_regex": "",
+      "include_friendly": "Không khớp các rule phía trên",
+      "exclude_friendly": "",
+      "confidence": "Thấp",
+      "row_rule": false
+    }
+  ],
+  "cabin_rules": [
+    {
+      "aircraft_regex": "A350|B787|^787$",
+      "from_row": 1,
+      "to_row": 8,
+      "cabin": "KHOANG C",
+      "ref": "SAFRAN"
+    },
+    {
+      "aircraft_regex": "A350|B787|^787$",
+      "from_row": 10,
+      "to_row": 15,
+      "cabin": "KHOANG YD",
+      "ref": "CCYD"
+    },
+    {
+      "aircraft_regex": "A350|B787|^787$",
+      "from_row": 16,
+      "to_row": null,
+      "cabin": "KHOANG Y",
+      "ref": "YSEAT"
+    },
+    {
+      "aircraft_regex": "A321.*CEO",
+      "from_row": 1,
+      "to_row": 4,
+      "cabin": "KHOANG C",
+      "ref": "CCYD"
+    },
+    {
+      "aircraft_regex": "A321.*CEO",
+      "from_row": 5,
+      "to_row": null,
+      "cabin": "KHOANG Y",
+      "ref": "YSEAT"
+    },
+    {
+      "aircraft_regex": "A321.*NEO",
+      "from_row": 1,
+      "to_row": 2,
+      "cabin": "KHOANG C",
+      "ref": "CCYD"
+    },
+    {
+      "aircraft_regex": "A321.*NEO",
+      "from_row": 3,
+      "to_row": null,
+      "cabin": "KHOANG Y",
+      "ref": "YSEAT"
+    },
+    {
+      "aircraft_regex": "A320|ATR72|^B22|^#N/A$|^N/A$|^$",
+      "from_row": 1,
+      "to_row": null,
+      "cabin": "KHOANG Y",
+      "ref": "YSEAT"
+    }
+  ]
+}
