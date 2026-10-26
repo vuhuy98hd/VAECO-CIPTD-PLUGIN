@@ -13,26 +13,27 @@ if not exist "%USERPROFILE%\.gemini\config\plugins" (
     mkdir "%USERPROFILE%\.gemini\config\plugins"
 )
 
+rem Neu da ton tai lien ket Junction cu thi xoa
 if exist "%TARGET_DIR%" (
-    echo [THONG BAO] Da tim thay lien ket hoac thu muc cu tai:
-    echo "%TARGET_DIR%"
-    echo Dang lam moi lien ket...
+    echo Dang kiem tra va lam moi thu muc cai dat...
     rmdir "%TARGET_DIR%" 2>nul
 )
 
-mklink /J "%TARGET_DIR%" "%SOURCE_DIR%"
+rem Sao chep thu muc sang plugins (Antigravity yeu cau thu muc vat ly, khong dung Junction)
+echo Dang dong bo du lieu vao Antigravity Plugins...
+robocopy "%SOURCE_DIR%" "%TARGET_DIR%" /MIR /XD .git /XF .gitignore Cai_Dat_Plugin.bat /NFL /NDL /NJH /NJS /nc /ns /np
 
-if %ERRORLEVEL% EQU 0 (
+if %ERRORLEVEL% LEQ 1 (
     echo.
     echo ========================================================
-    echo   [THANH CONG] Da ket noi VAECO Skills Plugin thanh cong!
+    echo   [THANH CONG] Da cai dat VAECO Skills Plugin thanh cong!
     echo   Thu muc nguon: %SOURCE_DIR%
     echo   Dich den:      %TARGET_DIR%
-    echo   Vui long khoi dong lai Antigravity de nhan dien Plugin.
+    echo   Plugin da san sang hoat dong ngay lap tuc!
     echo ========================================================
 ) else (
     echo.
-    echo [THAT BAI] Khong the tao Junction. Vui long chay voi quyen phu hop.
+    echo [THAT BAI] Khong the sao chep thu muc. Vui long kiem tra quyen truy cap.
 )
 
 echo.

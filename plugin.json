@@ -1,9 +1,10 @@
 {
   "name": "vaeco-skills-plugin",
   "displayName": "VAECO Aviation Engineering Skills",
-  "version": "1.0.0",
-  "description": "Bộ kỹ năng tự động hóa nghiệp vụ xử lý dữ liệu hỏng hóc cabin máy bay, chuẩn hóa AMOS, phân khoang C/YD và lập báo cáo chỉ số hàng tháng cho VAECO (CiTPD).",
+  "version": "1.1.0",
+  "description": "Bộ kỹ năng tự động hóa nghiệp vụ xử lý dữ liệu hỏng hóc cabin máy bay, chuẩn hóa AMOS, phân khoang C/YD, lập báo cáo chỉ số hàng tháng và báo cáo tuần chuyên môn cho VAECO (CiTPD).",
   "suggestedPrompts": [
+    "Lập báo cáo tuần chuyên môn cho Tổ Galley - Lavatory",
     "Xử lý chuẩn hóa và phân khoang dữ liệu hỏng hóc tháng này trong thư mục...",
     "Lập báo cáo chỉ số hỏng hóc tháng từ các file nguồn AMOS",
     "Phân tổ chuyên môn KPN cho file hỏng hóc nội thất cabin"

@@ -27,6 +27,12 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
   - Kế thừa tồn đầu tháng và kết xuất hoàn chỉnh file báo cáo `CHI SO HONG HOC - T<x> - CT.xlsx` với 100% công thức `SUM`, định dạng màu sắc theo chuẩn Chi nhánh.
 - **Thư mục:** `skills/tao-chi-so-hong-hoc-thang/`
 
+### 4. `bao-cao-tuan-to-chuyen-mon`
+- **Chức năng:**
+  - Tự động đồng bộ số liệu tuần từ Google Sheets (sheet `MAIN1`) về file Excel theo định luật bảo toàn VAECO (`Thiết bị CLDV = ADD CLDV`).
+  - Sinh file Word báo cáo tuần chuyên môn (Tổ Galley - Lavatory): Bảng 0 (21 chỉ số), Bảng 1 (phân rã 4 đội tàu A321, A350, B787, A320 kèm bản nháp gợi ý theo Cách A), Bảng 5 (kế hoạch tuần tới) và cập nhật trực tiếp 4 biểu đồ 6 tuần gần nhất.
+- **Thư mục:** `skills/bao-cao-tuan-to-chuyen-mon/`
+
 ---
 
 ## 🚀 Hướng Dẫn Cài Đặt
