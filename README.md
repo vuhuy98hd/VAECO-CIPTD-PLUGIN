@@ -105,8 +105,74 @@ git push -u origin main
 
 ---
 
-## 💡 Cách Sử Dụng Trong Chat Với Trợ Lý AI
-Khi plugin đã được kích hoạt, anh chỉ cần yêu cầu tự nhiên:
-- *"Xử lý số liệu hỏng hóc tháng 9 trong thư mục D:\BaoCaoThang9 giúp tôi"*
-- *"Tạo báo cáo chỉ số hỏng hóc tháng 10 từ các file trong thư mục này"*
-- *"Phân tổ các dòng hỏng hóc trong file KPN CAB đính kèm"*
+## 💡 Mẫu Câu Lệnh Sao Chép Nhanh (Copy & Paste)
+
+Dưới đây là các câu lệnh mẫu chuẩn hóa để anh/chị mở GitHub chỉ cần bấm biểu tượng **Copy** và dán vào Chat Antigravity hoặc PowerShell:
+
+### 1. Báo Cáo Tuần Tổ Galley - Lavatory (CiTPD)
+> Đã kết nối sẵn thư mục mạng: `\\10.4.4.14\Chi nhanh BD Noi that\...\01. BAO CAO TUAN\2026`  
+> Tự động: Đọc MAIN1 $\rightarrow$ Cập nhật Excel `Copy of SO LIEU...` $\rightarrow$ Tự tạo folder `TUAN <W>` $\rightarrow$ Sinh file Word + 4 biểu đồ.
+
+* **Dán vào Chat Antigravity (Khuyên dùng):**
+```text
+Lập báo cáo tuần 44 cho Tổ Galley - Lavatory
+```
+*hoặc khi chỉ muốn đồng bộ dữ liệu vào file Excel:*
+```text
+Đồng bộ số liệu tuần 44 từ sheet MAIN1 vào file Excel Tổ GALA
+```
+
+* **Hoặc chạy bằng dòng lệnh (Terminal / PowerShell):**
+```powershell
+# Bước 1: Đồng bộ dữ liệu Google Sheets vào Excel mạng nội bộ
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\sync_weekly_data.py" --week 44
+
+# Bước 2: Sinh file Word và cập nhật 4 biểu đồ vào folder TUAN 44
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\generate_weekly_report.py" --week 44
+```
+
+---
+
+### 2. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng
+> Tự động kiểm tra 4 file đầu vào $\rightarrow$ Format 12 cột $\rightarrow$ Phân tổ KPN $\rightarrow$ Kế thừa đầu kỳ $\rightarrow$ Xuất file `CHI SO HONG HOC - T<x> - CT.xlsx`.
+
+* **Dán vào Chat Antigravity:**
+```text
+Kiểm tra xem thư mục [ĐƯỜNG_DẪN_THƯ_MỤC] đã đủ 4 file làm chỉ số hỏng hóc tháng 10 chưa?
+```
+```text
+Tạo báo cáo chỉ số hỏng hóc tháng 10 từ các file trong thư mục [ĐƯỜNG_DẪN_THƯ_MỤC]
+```
+
+* **Hoặc chạy bằng dòng lệnh (PowerShell):**
+```powershell
+# Kiểm tra file đủ/thiếu trước khi chạy
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --check-only
+
+# Tạo báo cáo tháng mới (ví dụ tháng 10):
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --month 10 --output "CHI SO HONG HOC - T10 - CT.xlsx"
+```
+
+---
+
+### 3. Chuẩn Hóa 12 Cột & Phân Khoang C / YD (Thay Thế Macro VBA)
+> Chuẩn hóa 12 cột AMOS, tra cứu AC Type và phân khoang C, YD, Y, Cockpit vào cột 13.
+
+* **Dán vào Chat Antigravity:**
+```text
+Chuẩn hóa 12 cột và phân khoang cho tất cả các file Excel trong thư mục [ĐƯỜNG_DẪN_THƯ_MỤC]
+```
+*hoặc xử lý riêng từng file:*
+```text
+Chuẩn hóa format 12 cột và phân khoang cho file [ĐƯỜNG_DẪN_FILE_EXCEL]
+```
+
+---
+
+### 4. Phân Tổ Chuyên Môn KPN (Tổ Ghế, Composite, Buồng lái...)
+> Đọc mô tả hỏng hóc cabin, phân tổ kèm cột giải trình lý do và mức độ tin cậy.
+
+* **Dán vào Chat Antigravity:**
+```text
+Phân tổ chuyên môn hỏng hóc cabin cho file [ĐƯỜNG_DẪN_FILE_KPN_HOẶC_FINDING]
+```
