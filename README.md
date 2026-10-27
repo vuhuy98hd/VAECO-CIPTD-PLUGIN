@@ -35,6 +35,39 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
 
 ---
 
+## 📋 Bảng Tra Cứu Nhanh File Cần Chuẩn Bị (Cheatsheet)
+
+Trước khi chạy báo cáo, anh có thể chuẩn bị file theo bảng tóm tắt dưới đây (hoặc nhắn *"Kiểm tra thư mục..."* để trợ lý tự động rà soát):
+
+### 1. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng (`tao-chi-so-hong-hoc-thang`)
+*Tạo file `CHI SO HONG HOC - T<x> - CT.xlsx` với 100% công thức `SUM` và số dư kế thừa chuẩn.*
+
+| STT | File cần có | Tên file nhận diện | Nguồn xuất dữ liệu | Tác dụng trong báo cáo |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **KPN CAB** | `*KPN*.xlsx`<br>(hoặc `KPN CAB.xlsx`) | AMOS $\rightarrow$ Báo cáo Work Order / Hỏng hóc cabin phát sinh | Tính hỏng hóc KPN phát sinh trong tháng (**Hàng 7**) |
+| **2** | **FINDING NRC** | `*FINDING*.xlsx`<br>(hoặc `FINDING NRC.xlsx`) | AMOS $\rightarrow$ Báo cáo Non-Routine Finding định kỳ | Tính finding KPN kiểm tra định kỳ (**Hàng 7**) |
+| **3** | **ALL ADD** | `*ALL ADD*.xlsx`<br>(hoặc `*ADD*.xlsx`) | File tổng hợp ADD tháng *(Tự động đồng bộ từ Google Sheets sheet `MAIN1` nếu có mạng)* | Tính ADD phát sinh (**Hàng 8**), tồn đọng (**Hàng 13**), không CLDV (**Hàng 14**), item CLDV (**Hàng 16**) |
+| **4** | **Chỉ số tháng trước** | `CHI SO HONG HOC*.xlsx` | File chỉ số tháng liền kề trước đó | Kế thừa số dư tồn đầu tháng (**Hàng 2 - 5**) và PTVT (**Hàng 9**) |
+
+> [!NOTE]
+> **Nguyên tắc an toàn:** Nếu thiếu bất kỳ file nào trong 4 file trên, hệ thống sẽ **tự động dừng lại**, thông báo chi tiết file thiếu để anh bổ sung, tuyệt đối không chạy bừa gây sai lệch số liệu.
+
+### 2. Báo Cáo Tuần Tổ Galley - Lavatory (`bao-cao-tuan-to-chuyen-mon`)
+*Cập nhật Bảng 0, Bảng 1 (4 đội tàu), Bảng 5 và trực tiếp 4 biểu đồ 6 tuần gần nhất vào file Word.*
+
+| STT | File / Nguồn dữ liệu | Cách chuẩn bị | Ghi chú |
+| :---: | :--- | :--- | :--- |
+| **1** | **Dữ liệu tuần (Sheet MAIN1)** | Không cần tải file về máy | Plugin tự động kết nối và tải số liệu trực tiếp từ link Google Sheets `MAIN1`. |
+| **2** | **Số liệu tuần các kỳ trước** | `SO LIEU BAO CAO HANG TUAN.xlsx` | File lưu lịch sử các tuần để tool ghi tiếp dữ liệu tuần mới $W$. |
+| **3** | **File mẫu Word** | `BAO_CAO_TUAN_MAU.docx` | File template mẫu (đã tích hợp sẵn trong plugin). |
+
+### 3. Chuẩn Hóa 12 Cột & Phân Khoang C / YD (`tong-hop-so-lieu-hong-hoc-c-yd`)
+*Thay thế macro `.xlam`, tạo 12 cột chuẩn và phân khoang cột 13.*
+- **File đầu vào:** Bất kỳ file xuất thô nào từ AMOS: `ADD CLOSED`, `ADD PHAT SINH`, `ADD TON DONG`, `FINDING`, `KPN CAB`.
+- **Cột 13 phân loại:** `KHOANG C`, `KHOANG YD`, `KHOANG Y`, `COCKPIT`.
+
+---
+
 ## 🚀 Hướng Dẫn Cài Đặt
 
 ### Cách 1: Trên máy phát triển (Dev)
