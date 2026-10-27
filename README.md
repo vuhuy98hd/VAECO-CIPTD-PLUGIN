@@ -33,6 +33,13 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
   - Sinh file Word báo cáo tuần chuyên môn (Tổ Galley - Lavatory): Bảng 0 (21 chỉ số), Bảng 1 (phân rã 4 đội tàu A321, A350, B787, A320 kèm bản nháp gợi ý theo Cách A), Bảng 5 (kế hoạch tuần tới) và cập nhật trực tiếp 4 biểu đồ 6 tuần gần nhất.
 - **Thư mục:** `skills/bao-cao-tuan-to-chuyen-mon/`
 
+### 5. `bao-cao-thang-to-chuyen-mon`
+- **Chức năng:**
+  - Tự động kế thừa số liệu dải 4 tuần gần nhất từ file tuần và định luật bảo toàn VAECO (`ADD tồn cuối = ADD tồn đầu + ADD phát sinh - ADD khắc phục`).
+  - Cập nhật số liệu vào file `SO LIEU BAO CAO THANG.xlsx` (bảng mở/đóng, phân rã 4 đội tàu, phát sinh/KPN và KPI mục tiêu).
+  - Tự động sinh file thuyết trình PowerPoint 8 slide chuẩn (`.pptx`): cập nhật Bảng S2 & S3, 4 biểu đồ S4, sao chép Bảng đánh giá CLDV S5 từ báo cáo tuần chốt, kết quả kế hoạch S6, phát sinh S7 và kế hoạch tháng mới S8.
+- **Thư mục:** `skills/bao-cao-thang-to-chuyen-mon/`
+
 ---
 
 ## 📋 Bảng Tra Cứu Nhanh File Cần Chuẩn Bị (Cheatsheet)
@@ -129,6 +136,23 @@ python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-
 
 # Bước 2: Sinh file Word và cập nhật 4 biểu đồ vào folder TUAN 44
 python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\generate_weekly_report.py" --week 44
+```
+
+---
+
+### 2. Báo Cáo Tháng Tổ Galley - Lavatory (CiTPD)
+> Đã kết nối sẵn thư mục mạng: `\\10.4.4.14\Chi nhanh BD Noi that\...\02. BAO CAO THANG\2026`  
+> Tự động: Đọc 4 tuần gần nhất $\rightarrow$ Bảo toàn Excel tháng $\rightarrow$ Cập nhật PPTX 8 slide (S2, S3, S4 biểu đồ, S5-S8 từ tuần chốt).
+
+* **Dán vào Chat Antigravity (Khuyên dùng):**
+```text
+Lập báo cáo Tháng 10 cho Tổ Galley - Lavatory (tính từ tuần 41 đến tuần 44)
+```
+
+* **Hoặc chạy bằng dòng lệnh (Terminal / PowerShell):**
+```powershell
+# Tạo báo cáo Tháng 10 (dải tuần 41 -> 44)
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-thang-to-chuyen-mon\scripts\generate_monthly_report.py" --month 10 --start-week 41 --end-week 44
 ```
 
 ---
