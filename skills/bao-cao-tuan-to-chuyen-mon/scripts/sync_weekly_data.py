@@ -31,6 +31,11 @@ DEFAULT_GSHEET_URL = (
     "https://docs.google.com/spreadsheets/d/1h--7S7f4idpAiwg2Vsia-09dCJyeV0mZOC8K3rZ5gGY/export?format=csv&gid=148593767"
 )
 
+# Thư mục mạng nội bộ triển khai chuẩn của Tổ Galley - Lavatory (CiTPD)
+NETWORK_ROOT = Path(
+    r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
+)
+
 # Anchor ngày chuẩn: Tuần 43 bắt đầu Thứ Năm 15/10/2026 đến Thứ Tư 21/10/2026
 ANCHOR_WEEK = 43
 ANCHOR_START_DATE = datetime(2026, 10, 15)
@@ -187,6 +192,7 @@ def main():
     if not excel_path.is_absolute():
         candidates = [
             Path.cwd() / excel_path,
+            NETWORK_ROOT / excel_path,
             Path(__file__).parent / excel_path,
             Path(__file__).parent.parent / excel_path,
             Path(__file__).parent.parent / "resources" / excel_path,
@@ -199,7 +205,7 @@ def main():
                 break
 
     if not excel_path.exists():
-        search_dirs = [Path.cwd(), Path(__file__).parent, Path(__file__).parent.parent, Path(__file__).parent.parent / "resources"]
+        search_dirs = [Path.cwd(), NETWORK_ROOT, Path(__file__).parent, Path(__file__).parent.parent, Path(__file__).parent.parent / "resources"]
         found = False
         for sdir in search_dirs:
             alt_paths = list(sdir.glob("*SO LIEU BAO CAO HANG TUAN*.xlsx"))

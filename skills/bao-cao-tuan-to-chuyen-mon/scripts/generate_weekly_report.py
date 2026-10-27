@@ -34,6 +34,11 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
 import openpyxl
 
+# Thư mục mạng nội bộ chuẩn của Tổ Galley - Lavatory (CiTPD)
+NETWORK_ROOT = Path(
+    r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
+)
+
 ANCHOR_WEEK = 43
 ANCHOR_START_DATE = datetime(2026, 10, 15)
 NUM_CHART_WEEKS = 6  # Lấy chuẩn 6 tuần gần nhất
@@ -469,6 +474,8 @@ def main():
         
         candidates = [
             Path.cwd() / target_name,
+            NETWORK_ROOT / target_name,
+            NETWORK_ROOT / f"TUAN {prev_week}" / target_name,
             Path(__file__).parent / target_name,
             Path(__file__).parent.parent / target_name,
             Path(__file__).parent.parent / "resources" / target_name,
@@ -478,11 +485,22 @@ def main():
                 return c
         
         # Thử tìm theo wildcard pattern
-        search_dirs = [Path.cwd(), Path(__file__).parent, Path(__file__).parent.parent, Path(__file__).parent.parent / "resources"]
+        search_dirs = [
+            Path.cwd(),
+            NETWORK_ROOT,
+            NETWORK_ROOT / f"TUAN {prev_week}",
+            Path(__file__).parent,
+            Path(__file__).parent.parent,
+            Path(__file__).parent.parent / "resources",
+        ]
         for sdir in search_dirs:
-            matches = list(sdir.glob(pattern))
+            if not sdir.exists():
+                continue
+            matches = [m for m in sdir.glob(pattern) if not m.name.startswith("~$")]
             if matches:
-                return matches[0]
+                # Ưu tiên file có Final nếu có
+                final_matches = [m for m in matches if "Final" in m.name]
+                return final_matches[0] if final_matches else matches[0]
         return target_path
 
     excel_path = resolve_file(args.excel, "*SO LIEU BAO CAO HANG TUAN*.xlsx")
@@ -744,7 +762,14 @@ def main():
     doc.save(temp_docx)
 
     # 4. Inject 4 Biểu đồ lấy đúng 6 tuần gần nhất
-    out_word = Path(args.out or (Path(__file__).parent / f"BAO CAO TUAN {week}-2026 TO GALA.docx"))
+    if args.out:
+        out_word = Path(args.out)
+    elif NETWORK_ROOT.exists():
+        tuan_dir = NETWORK_ROOT / f"TUAN {week}"
+        tuan_dir.mkdir(parents=True, exist_ok=True)
+        out_word = tuan_dir / f"BAO CAO TUAN {week}-2026 TO GALA.docx"
+    else:
+        out_word = Path(__file__).parent / f"BAO CAO TUAN {week}-2026 TO GALA.docx"
     inject_6week_charts_into_docx(
         docx_path=temp_docx,
         out_path=out_word,

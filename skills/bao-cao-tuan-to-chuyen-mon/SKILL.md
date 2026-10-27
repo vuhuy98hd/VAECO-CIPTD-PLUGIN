@@ -49,6 +49,15 @@ flowchart TD
 ---
 
 ### Bước 1: Xác Định Tuần & Tiền Kiểm Tra
+
+> [!TIP]
+> **Đường dẫn mạng nội bộ chuẩn của Tổ Galley - Lavatory (CiTPD):**
+> `\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026`
+> - File Excel số liệu: `Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx` (nằm ở thư mục gốc `2026`).
+> - Mỗi tuần mới $W$: script tự động tạo thư mục `TUAN <W>`.
+> - File Word template: tự động kế thừa từ `TUAN <W-1>\BAO CAO TUAN <W-1>-2026 TO GALA-Final.docx`.
+> - File Word đầu ra: tự động sinh và lưu vào `TUAN <W>\BAO CAO TUAN <W>-2026 TO GALA.docx`.
+
 1. **Xác định số tuần báo cáo ($W$)**:
    - Nếu người dùng chỉ định (ví dụ: *tuần 44*): sử dụng số tuần đó.
    - Nếu không chỉ định: tự động xác định dựa trên lịch bảo dưỡng VAECO (Thứ Năm $\rightarrow$ Thứ Tư).
