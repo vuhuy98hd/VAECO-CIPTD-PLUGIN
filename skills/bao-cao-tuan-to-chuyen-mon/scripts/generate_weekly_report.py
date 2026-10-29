@@ -34,11 +34,6 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
 import openpyxl
 
-# Thư mục mạng nội bộ chuẩn của Tổ Galley - Lavatory (CiTPD)
-NETWORK_ROOT = Path(
-    r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
-)
-
 ANCHOR_WEEK = 43
 ANCHOR_START_DATE = datetime(2026, 10, 15)
 NUM_CHART_WEEKS = 6  # Lấy chuẩn 6 tuần gần nhất
@@ -371,23 +366,24 @@ def update_chart_xml_6weeks(
         ET.register_namespace("a", NS_CHART["a"])
         root = ET.fromstring(chart_xml_bytes)
 
-        # Cập nhật Categories (Trục hoành 6 tuần)
-        cat_node = root.find(".//c:cat//c:strRef", NS_CHART)
-        if cat_node is not None:
-            f_cat = cat_node.find("c:f", NS_CHART)
-            if f_cat is not None and cat_formula:
-                f_cat.text = cat_formula
-            cat_cache = cat_node.find("c:strCache", NS_CHART)
-            if cat_cache is not None:
-                pt_count = cat_cache.find("c:ptCount", NS_CHART)
-                if pt_count is not None:
-                    pt_count.set("val", str(len(categories)))
-                for old_pt in cat_cache.findall("c:pt", NS_CHART):
-                    cat_cache.remove(old_pt)
-                for idx, cat_val in enumerate(categories):
-                    pt = ET.SubElement(cat_cache, f"{{{NS_CHART['c']}}}pt", idx=str(idx))
-                    v = ET.SubElement(pt, f"{{{NS_CHART['c']}}}v")
-                    v.text = str(cat_val)
+        # Cập nhật Categories (Trục hoành 6 tuần) cho TẤT CẢ các series
+        for ser in root.findall(".//c:ser", NS_CHART):
+            cat_node = ser.find(".//c:cat//c:strRef", NS_CHART)
+            if cat_node is not None:
+                f_cat = cat_node.find("c:f", NS_CHART)
+                if f_cat is not None and cat_formula:
+                    f_cat.text = cat_formula
+                cat_cache = cat_node.find("c:strCache", NS_CHART)
+                if cat_cache is not None:
+                    pt_count = cat_cache.find("c:ptCount", NS_CHART)
+                    if pt_count is not None:
+                        pt_count.set("val", str(len(categories)))
+                    for old_pt in cat_cache.findall("c:pt", NS_CHART):
+                        cat_cache.remove(old_pt)
+                    for idx, cat_val in enumerate(categories):
+                        pt = ET.SubElement(cat_cache, f"{{{NS_CHART['c']}}}pt", idx=str(idx))
+                        v = ET.SubElement(pt, f"{{{NS_CHART['c']}}}v")
+                        v.text = str(cat_val)
 
         # Cập nhật Series Data (6 điểm cho mỗi series)
         series_nodes = root.findall(".//c:ser", NS_CHART)
@@ -474,8 +470,6 @@ def main():
         
         candidates = [
             Path.cwd() / target_name,
-            NETWORK_ROOT / target_name,
-            NETWORK_ROOT / f"TUAN {prev_week}" / target_name,
             Path(__file__).parent / target_name,
             Path(__file__).parent.parent / target_name,
             Path(__file__).parent.parent / "resources" / target_name,
@@ -485,22 +479,11 @@ def main():
                 return c
         
         # Thử tìm theo wildcard pattern
-        search_dirs = [
-            Path.cwd(),
-            NETWORK_ROOT,
-            NETWORK_ROOT / f"TUAN {prev_week}",
-            Path(__file__).parent,
-            Path(__file__).parent.parent,
-            Path(__file__).parent.parent / "resources",
-        ]
+        search_dirs = [Path.cwd(), Path(__file__).parent, Path(__file__).parent.parent, Path(__file__).parent.parent / "resources"]
         for sdir in search_dirs:
-            if not sdir.exists():
-                continue
-            matches = [m for m in sdir.glob(pattern) if not m.name.startswith("~$")]
+            matches = list(sdir.glob(pattern))
             if matches:
-                # Ưu tiên file có Final nếu có
-                final_matches = [m for m in matches if "Final" in m.name]
-                return final_matches[0] if final_matches else matches[0]
+                return matches[0]
         return target_path
 
     excel_path = resolve_file(args.excel, "*SO LIEU BAO CAO HANG TUAN*.xlsx")
@@ -602,13 +585,33 @@ def main():
     for r in range(r_start_w, r_end_w + 1):
         w_lbl = str(ws_w.cell(r, 1).value or "").strip()
         weeks_6_labels.append(w_lbl)
-        c1_ton.append(ws_w.cell(r, 2).value)
-        c1_item_all.append(ws_w.cell(r, 6).value or ws_w.cell(r, 2).value)
-        c1_kpi.append(ws_w.cell(r, 7).value)
-        c1_kp.append(ws_w.cell(r, 8).value)
 
-        c2_ps.append(ws_w.cell(r, 11).value)
-        c2_kp.append(ws_w.cell(r, 12).value)
+        val_b = ws_w.cell(r, 2).value or 0
+        val_c = ws_w.cell(r, 3).value or 0
+        val_e = ws_w.cell(r, 5).value or 0
+        val_f = ws_w.cell(r, 6).value
+        if val_f is None or (isinstance(val_f, str) and val_f.startswith("=")):
+            val_f = (val_c + val_e) if (val_c or val_e) else val_b
+
+        val_h = ws_w.cell(r, 8).value or 0
+        val_i = ws_w.cell(r, 9).value or 0
+        val_j = ws_w.cell(r, 10).value or 0
+
+        val_k = ws_w.cell(r, 11).value
+        if val_k is None or (isinstance(val_k, str) and val_k.startswith("=")):
+            val_k = val_i + val_j
+
+        val_l = ws_w.cell(r, 12).value
+        if val_l is None or (isinstance(val_l, str) and val_l.startswith("=")):
+            val_l = val_h + val_j
+
+        c1_ton.append(val_b)
+        c1_item_all.append(val_f)
+        c1_kpi.append(ws_w.cell(r, 7).value)
+        c1_kp.append(val_h)
+
+        c2_ps.append(val_k)
+        c2_kp.append(val_l)
 
     r_end_top = week - 19
     r_start_top = r_end_top - NUM_CHART_WEEKS + 1
@@ -714,38 +717,81 @@ def main():
     # Cập nhật Bảng 5 bằng cơ chế clone row chuẩn 100% border/style
     if len(doc.tables) > 5 and open_items:
         t5 = doc.tables[5]
-        plan_items = [it for it in open_items if str(it.get("Kế hoạch khắc phục") or "").strip()]
-        if plan_items and len(t5.rows) > 1:
+        
+        # 1. Ưu tiên trích xuất chính xác theo các câu hành động trong Bảng 1 (cột Giải pháp)
+        parsed_from_t1 = []
+        if len(doc.tables) > 1:
+            t1 = doc.tables[1]
+            pattern_t1 = re.compile(
+                r"([A-Z]\d{3})\s+([A-Z0-9/]+)[:\s]+(.*?)(KP|Khắc phục|T/S)(.*?)(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+                re.IGNORECASE,
+            )
+            for r_t1 in t1.rows[1:]:
+                if len(r_t1.cells) > 4:
+                    for line in r_t1.cells[4].text.split("\n"):
+                        l_clean = line.strip()
+                        m = pattern_t1.search(l_clean)
+                        if m:
+                            ac_m, code_m, pre, act, mid, sta_m, dt_m = m.groups()
+                            matched_it = None
+                            for it in open_items:
+                                it_ac = str(it.get("AC") or "").strip()
+                                it_desc = str(it.get("Description") or "")
+                                it_wo = str(it.get("WO") or "")
+                                code_clean = code_m.replace("C/", "").replace("C", "")
+                                if it_ac.upper() == ac_m.upper() and (
+                                    code_m in it_desc
+                                    or code_clean in it_desc
+                                    or code_m in it_wo
+                                    or code_clean in it_wo
+                                ):
+                                    matched_it = it
+                                    break
+                            if not matched_it:
+                                for it in open_items:
+                                    if str(it.get("AC") or "").strip().upper() == ac_m.upper():
+                                        matched_it = it
+                                        break
+                            if matched_it:
+                                is_kp = any(k in l_clean.upper() for k in ["KP", "KHẮC PHỤC"])
+                                plan_act = "RECTIFY ADD" if is_kp else "T/S ADD"
+                                dt_full = f"{dt_m}/26" if len(dt_m.split("/")) == 2 else dt_m
+                                odt_val = matched_it.get("OPEN DATE")
+                                odt_str = (
+                                    odt_val.strftime("%d/%m/%y")
+                                    if isinstance(odt_val, datetime)
+                                    else str(odt_val or "")
+                                )
+                                parsed_from_t1.append(
+                                    {
+                                        "WO": str(matched_it.get("WO") or ""),
+                                        "AC": str(matched_it.get("AC") or ""),
+                                        "OPEN_DATE": odt_str,
+                                        "DEFECT": str(matched_it.get("Description") or matched_it.get("Remarks") or ""),
+                                        "PLAN": plan_act,
+                                        "DATE": dt_full,
+                                        "STATION": sta_m.upper(),
+                                    }
+                                )
+
+        if parsed_from_t1 and len(t5.rows) > 1:
             template_row_tr = copy.deepcopy(t5.rows[1]._tr)
             while len(t5.rows) > 1:
                 t5._tbl.remove(t5.rows[1]._tr)
 
-            for it in plan_items:
+            for p_it in parsed_from_t1:
                 new_tr = copy.deepcopy(template_row_tr)
                 t5._tbl.append(new_tr)
                 row = t5.rows[-1]
 
-                wo_val = str(it.get("WO") or "")
-                ac_val = str(it.get("AC") or "")
-                odt_val = it.get("OPEN DATE")
-                odt_str = odt_val.strftime("%d/%m/%y") if isinstance(odt_val, datetime) else str(odt_val or "")
-                defect_val = str(it.get("Remarks") or it.get("Description") or "")[:45]
-
-                plan_raw = str(it.get("Kế hoạch khắc phục") or "")
-                plan_action = "RECTIFY ADD" if "KP" in plan_raw.upper() else "T/S ADD"
-                station_val = "HAN" if "HAN" in plan_raw.upper() else ("SGN" if "SGN" in plan_raw.upper() else "HAN")
-
-                d_match = re.search(r"(\d{1,2}/\d{1,2}(?:/\d{2,4})?)", plan_raw)
-                date_str = d_match.group(1) if d_match else (end_dt + timedelta(days=2)).strftime("%d/%m/%y")
-
                 cells_val = [
-                    (0, wo_val, WD_ALIGN_PARAGRAPH.LEFT),
-                    (1, ac_val, WD_ALIGN_PARAGRAPH.CENTER),
-                    (2, odt_str, WD_ALIGN_PARAGRAPH.CENTER),
-                    (3, defect_val, WD_ALIGN_PARAGRAPH.LEFT),
-                    (4, plan_action, WD_ALIGN_PARAGRAPH.CENTER),
-                    (5, date_str, WD_ALIGN_PARAGRAPH.CENTER),
-                    (6, station_val, WD_ALIGN_PARAGRAPH.CENTER),
+                    (0, p_it["WO"], WD_ALIGN_PARAGRAPH.LEFT),
+                    (1, p_it["AC"], WD_ALIGN_PARAGRAPH.CENTER),
+                    (2, p_it["OPEN_DATE"], WD_ALIGN_PARAGRAPH.CENTER),
+                    (3, p_it["DEFECT"], WD_ALIGN_PARAGRAPH.LEFT),
+                    (4, p_it["PLAN"], WD_ALIGN_PARAGRAPH.CENTER),
+                    (5, p_it["DATE"], WD_ALIGN_PARAGRAPH.CENTER),
+                    (6, p_it["STATION"], WD_ALIGN_PARAGRAPH.CENTER),
                 ]
                 for c_i, val_str, align_val in cells_val:
                     if c_i < len(row.cells):
@@ -756,20 +802,57 @@ def main():
                             align=align_val,
                             size=SIZE_BODY,
                         )
-            print(f"[✓] Đã cập nhật BẢNG 5 với {len(plan_items)} WO (Bảo toàn 100% border & style).")
+            print(f"[✓] Đã cập nhật BẢNG 5 với {len(parsed_from_t1)} WO từ cú pháp Giải pháp Bảng 1.")
+        else:
+            plan_items = [it for it in open_items if str(it.get("Kế hoạch khắc phục") or "").strip()]
+            if plan_items and len(t5.rows) > 1:
+                template_row_tr = copy.deepcopy(t5.rows[1]._tr)
+                while len(t5.rows) > 1:
+                    t5._tbl.remove(t5.rows[1]._tr)
+
+                for it in plan_items:
+                    new_tr = copy.deepcopy(template_row_tr)
+                    t5._tbl.append(new_tr)
+                    row = t5.rows[-1]
+
+                    wo_val = str(it.get("WO") or "")
+                    ac_val = str(it.get("AC") or "")
+                    odt_val = it.get("OPEN DATE")
+                    odt_str = odt_val.strftime("%d/%m/%y") if isinstance(odt_val, datetime) else str(odt_val or "")
+                    defect_val = str(it.get("Description") or it.get("Remarks") or "")
+
+                    plan_raw = str(it.get("Kế hoạch khắc phục") or "")
+                    plan_action = "RECTIFY ADD" if "KP" in plan_raw.upper() else "T/S ADD"
+                    station_val = "HAN" if "HAN" in plan_raw.upper() else ("SGN" if "SGN" in plan_raw.upper() else "HAN")
+
+                    d_match = re.search(r"(\d{1,2}/\d{1,2}(?:/\d{2,4})?)", plan_raw)
+                    date_str = d_match.group(1) if d_match else (end_dt + timedelta(days=2)).strftime("%d/%m/%y")
+
+                    cells_val = [
+                        (0, wo_val, WD_ALIGN_PARAGRAPH.LEFT),
+                        (1, ac_val, WD_ALIGN_PARAGRAPH.CENTER),
+                        (2, odt_str, WD_ALIGN_PARAGRAPH.CENTER),
+                        (3, defect_val, WD_ALIGN_PARAGRAPH.LEFT),
+                        (4, plan_action, WD_ALIGN_PARAGRAPH.CENTER),
+                        (5, date_str, WD_ALIGN_PARAGRAPH.CENTER),
+                        (6, station_val, WD_ALIGN_PARAGRAPH.CENTER),
+                    ]
+                    for c_i, val_str, align_val in cells_val:
+                        if c_i < len(row.cells):
+                            set_cell_formatted_text(
+                                row.cells[c_i],
+                                text=val_str,
+                                bold=False,
+                                align=align_val,
+                                size=SIZE_BODY,
+                            )
+                print(f"[✓] Đã cập nhật BẢNG 5 với {len(plan_items)} WO (Bảo toàn 100% border & style).")
 
     temp_docx = Path(__file__).parent / f"temp_{week}.docx"
     doc.save(temp_docx)
 
     # 4. Inject 4 Biểu đồ lấy đúng 6 tuần gần nhất
-    if args.out:
-        out_word = Path(args.out)
-    elif NETWORK_ROOT.exists():
-        tuan_dir = NETWORK_ROOT / f"TUAN {week}"
-        tuan_dir.mkdir(parents=True, exist_ok=True)
-        out_word = tuan_dir / f"BAO CAO TUAN {week}-2026 TO GALA.docx"
-    else:
-        out_word = Path(__file__).parent / f"BAO CAO TUAN {week}-2026 TO GALA.docx"
+    out_word = Path(args.out or (Path(__file__).parent / f"BAO CAO TUAN {week}-2026 TO GALA.docx"))
     inject_6week_charts_into_docx(
         docx_path=temp_docx,
         out_path=out_word,

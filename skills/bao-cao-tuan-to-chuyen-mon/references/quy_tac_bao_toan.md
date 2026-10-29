@@ -34,6 +34,9 @@ Tại bất kỳ tuần $W$ nào, các chỉ số phải tuân thủ nghiêm ng�
 
 ---
 
-## 3. Quy Chuẩn Biểu Đồ 6 Tuần
+## 3. Quy Chuẩn Biểu Đồ 6 Tuần & Bộ Đệm OpenXML
 - Dải dữ liệu hiển thị trên cả 4 biểu đồ luôn cắt đúng **6 tuần gần nhất**: từ tuần $W - 5$ đến tuần $W$.
 - Giúp biểu đồ thoáng mắt, tập trung vào biến động ngắn hạn, không bị tràn dải ô hay đè chữ.
+- **Bảo toàn dữ liệu cache đồ thị OpenXML**:
+  - Đồng bộ trục hoành (`<c:cat>`) cho 100% các series trong cùng biểu đồ, tuyệt đối không để lệch tuần giữa các series.
+  - Xử lý giá trị công thức Excel: Cột 11 (`Hỏng hóc phát sinh`) và Cột 12 (`Hỏng hóc khắc phục`) là công thức `=I+J` và `=H+J`. Khi đọc bằng OpenXML / openpyxl `data_only=True`, nếu ô chưa được Excel tính toán trả về `None` hoặc công thức thô, script phải tự động tính toán từ các số liệu gốc (`ADD phát sinh + KPN` và `ADD khắc phục + KPN`) để nạp vào `<c:numCache>`, ngăn chặn lỗi biểu đồ phát sinh và KPN bị rỗng/trắng.

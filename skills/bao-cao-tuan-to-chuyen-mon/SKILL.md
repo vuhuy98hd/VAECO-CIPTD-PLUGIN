@@ -31,92 +31,87 @@ skills/bao-cao-tuan-to-chuyen-mon/
 
 ---
 
-## 2. Quy Trình Xử Lý Của Agent (Step-by-Step Workflow)
+## 2. Quy Trình Xử Lý Chuẩn Hóa 2 Pha (Standard 2-Phase Workflow)
 
-Khi nhận được yêu cầu tạo hoặc cập nhật báo cáo tuần từ người dùng, Agent thực hiện theo quy trình 4 bước chuẩn hóa sau:
+Để đảm bảo số liệu chuẩn xác và tính linh hoạt trong điều hành thực tế, quy trình được chia thành **2 Pha rõ ràng**:
 
 ```mermaid
 flowchart TD
-    Step1["BƯỚC 1: Xác Định Tuần & Kiểm Tra Đầu Vào<br>- Xác định số tuần W (mặc định tuần hiện tại)<br>- Kiểm tra file Excel số liệu & file Word template"] --> Step2
+    subgraph Pha1["PHA 1: Khởi Tạo Báo Cáo Tuần (Tự động)"]
+        S1["Đồng bộ Google Sheets MAIN1 vào Excel<br>python scripts/sync_weekly_data.py --week W"] --> S2["Sinh file Word sơ bộ & cập nhật 4 Biểu đồ 6 tuần<br>python scripts/generate_weekly_report.py --week W"]
+        S2 --> S3["Dựng Bảng 1 (điền sẵn thông tin nền từ cột VƯỚNG MẮC & Kế hoạch)"]
+    end
     
-    Step2["BƯỚC 2: Đồng Bộ Dữ Liệu Từ Google Sheets MAIN1<br>- Chạy: python scripts/sync_weekly_data.py --week W<br>- Bảo toàn: Thiết bị CLDV = ADD CLDV<br>- Ghi vào 2 sheet Excel & cập nhật Sheet1"] --> Step3
+    subgraph Review["KỸ SƯ RÀ SOÁT & NHẬP GIẢI PHÁP (Thao tác trên Word)"]
+        R1["Kỹ sư mở file Word, chỉnh sửa Bảng 1 theo cú pháp chuẩn:<br>&lt;Tàu&gt; &lt;Mã ADD&gt; &lt;KP/TS&gt; [tại] &lt;Trạm&gt; &lt;Ngày&gt;<br>Ví dụ: A619 C415 KP tại HAN 29/10, A506 C226 T/S SGN 28/10/26<br>Bấm Lưu (Ctrl+S) file Word"]
+    end
     
-    Step3["BƯỚC 3: Tạo Báo Cáo Word & Cập Nhật Biểu Đồ<br>- Chạy: python scripts/generate_weekly_report.py --week W<br>- Điền Bảng 0 (21 chỉ số), Bảng 1 (Cách A), Bảng 5<br>- Cập nhật 4 biểu đồ lấy đúng 6 tuần gần nhất"] --> Step4
-    
-    Step4["BƯỚC 4: Thẩm Định Kết Quả & Bàn Giao<br>- Kiểm tra tính toàn vẹn font chữ Times New Roman 12pt<br>- Báo cáo kết quả và cung cấp link mở file trực tiếp"]
+    subgraph Pha2["PHA 2: Chốt Kế Hoạch Tuần Tới (Bảng 5)"]
+        P2["Chạy: python scripts/update_plan_table.py --week W<br>(hoặc chạy Cap_Nhat_Ke_Hoach_Tuan.bat)"] --> P3["Đọc trực tiếp Bảng 1, parse câu hành động<br>Map với Description từ Sheet1 của Excel<br>Ghi đè Bảng 5 & đồng bộ ổ mạng 10.4.4.14"]
+    end
+
+    Pha1 --> Review --> Pha2
 ```
 
 ---
 
-### Bước 1: Xác Định Tuần & Tiền Kiểm Tra
+### PHA 1: Khởi Tạo Báo Cáo & Dựng Khung Số Liệu
 
-> [!TIP]
-> **Đường dẫn mạng nội bộ chuẩn của Tổ Galley - Lavatory (CiTPD):**
-> `\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026`
-> - File Excel số liệu: `Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx` (nằm ở thư mục gốc `2026`).
-> - Mỗi tuần mới $W$: script tự động tạo thư mục `TUAN <W>`.
-> - File Word template: tự động kế thừa từ `TUAN <W-1>\BAO CAO TUAN <W-1>-2026 TO GALA-Final.docx`.
-> - File Word đầu ra: tự động sinh và lưu vào `TUAN <W>\BAO CAO TUAN <W>-2026 TO GALA.docx`.
+1. **Đồng bộ Google Sheets `MAIN1` vào Excel**:
+   ```bash
+   python scripts/sync_weekly_data.py --week <W>
+   ```
+   - Lọc dữ liệu Tổ Galley - Lavatory.
+   - Bảo toàn số liệu: Thiết bị CLDV = ADD CLDV; ADD không CLDV = Tồn - CLDV.
+   - Cập nhật số liệu tuần $W$ vào `SO LIEU BAO CAO TUAN 2026`, `ADD DONG MO THEO TUAN` và làm mới danh sách ADD CLDV open vào `Sheet1`.
 
-1. **Xác định số tuần báo cáo ($W$)**:
-   - Nếu người dùng chỉ định (ví dụ: *tuần 44*): sử dụng số tuần đó.
-   - Nếu không chỉ định: tự động xác định dựa trên lịch bảo dưỡng VAECO (Thứ Năm $\rightarrow$ Thứ Tư).
-2. **Kiểm tra file Excel số liệu**:
-   - Tìm file `*SO LIEU BAO CAO HANG TUAN*.xlsx` trong thư mục làm việc.
-   - Nếu chưa có, sử dụng template tại [`resources/SO_LIEU_BAO_CAO_HANG_TUAN_MAU.xlsx`](./resources/SO_LIEU_BAO_CAO_HANG_TUAN_MAU.xlsx).
-3. **Kiểm tra file Word template**:
-   - Tìm file `BAO CAO TUAN *.docx` của kỳ trước.
-   - Nếu chưa có, sử dụng template tại [`resources/BAO_CAO_TUAN_MAU.docx`](./resources/BAO_CAO_TUAN_MAU.docx).
+2. **Sinh file Word báo cáo và cập nhật biểu đồ**:
+   ```bash
+   python scripts/generate_weekly_report.py --week <W>
+   ```
+   - **Bảng 0 (21 chỉ số)**: Cập nhật đầy đủ số liệu kỳ trước ($W-1$) và kỳ này ($W$).
+   - **4 Biểu đồ (Dải 6 tuần gần nhất $W-5 \rightarrow W$)**: Cập nhật cả công thức `<c:f>` và bộ đệm OpenXML `<c:numCache>`, `<c:strCache>`. Xử lý tự động tính toán tổng `ADD phát sinh + KPN` và `ADD khắc phục + KPN` để chống trắng/lỗi biểu đồ.
+   - **Bảng 1 (Cách A - Động theo đội tàu)**: Gom nhóm theo 4 đội tàu, đếm số lượng item. Điền sẵn bản nháp thông tin gợi ý từ cột `VƯỚNG MẮC/GIẢI PHÁP` và `Kế hoạch khắc phục` của Excel để kỹ sư có cơ sở rà soát.
 
 ---
 
-### Bước 2: Đồng Bộ Dữ Liệu Từ Google Sheets Vào Excel
-Agent chạy script [**`sync_weekly_data.py`**](./scripts/sync_weekly_data.py):
+### GIAI ĐOẠN ĐỆM: Kỹ Sư Rà Soát Bảng 1 Trên Word
+
+- Kỹ sư mở file Word `BAO CAO TUAN <W>-2026 TO GALA.docx`.
+- Tại cột **Giải pháp** của Bảng 1, kỹ sư rà soát và chỉnh sửa các hành động cụ thể cho tuần tới theo cú pháp chuẩn:
+  ```text
+  <Tàu> <Mã ADD> [:] <KP / Khắc phục / T/S> [tại] <Trạm> <Ngày>
+  ```
+  *Ví dụ chuẩn:*
+  - `A619 C415 KP tại HAN 29/10`
+  - `A506 C226 T/S SGN 28/10/26`
+  - `A339 C920 T/S SGN 28/10/26`
+  - `A605 C972: T/S và KP tại SGN 29/10`
+  - `A331 C1109 T/S tại HAN 29/10`
+  - `A894 C/10006247 Khắc phục HAN 29/10`
+  - `A892 C/10006276 KP tại SGN 30/10/26`
+- Bấm **Lưu (Ctrl + S)** file Word.
+
+---
+
+### PHA 2: Chốt Kế Hoạch Tuần Tới (Bảng 5)
+
+Kỹ sư chạy script hoặc file batch tiện ích:
 ```bash
-python scripts/sync_weekly_data.py --week <W>
+python scripts/update_plan_table.py --week <W>
+# Hoặc nhấp đúp file: Cap_Nhat_Ke_Hoach_Tuan.bat
 ```
 *Nhiệm vụ của script:*
-- Kết nối URL trực tuyến Google Sheets `MAIN1`:
-  `https://docs.google.com/spreadsheets/d/1h--7S7f4idpAiwg2Vsia-09dCJyeV0mZOC8K3rZ5gGY/export?format=csv&gid=148593767`
-- Lọc các bản ghi của `Tổ Lavatory / Galley`.
-- Áp dụng các quy tắc bảo toàn tại [**`references/quy_tac_bao_toan.md`**](./references/quy_tac_bao_toan.md):
-  - `Thiết bị ảnh hưởng CLDV = ADD ảnh hưởng CLDV`
-  - `ADD không ảnh hưởng CLDV = ADD tồn - ADD CLDV`
-  - `ADD khắc phục = ADD tồn(W-1) + ADD phát sinh(W) - ADD tồn(W)`
-  - `Item CLDV đóng = Item tồn(W-1) + Item mở(W) - Item tồn(W)`
-  - `KPN`: dao động tự nhiên quanh mức 30 ($28 - 32$).
-- Tự động ghi vào dòng tuần $W$ trên 2 sheet: `SO LIEU BAO CAO TUAN 2026` và `ADD DONG MO THEO TUAN`.
-- Làm mới danh sách chi tiết các ADD CLDV open vào `Sheet1`.
-
----
-
-### Bước 3: Tạo File Báo Cáo Word & Cập Nhật Biểu Đồ
-Agent chạy script [**`generate_weekly_report.py`**](./scripts/generate_weekly_report.py):
-```bash
-python scripts/generate_weekly_report.py --week <W>
-```
-*Nhiệm vụ của script:*
-1. **Điền Bảng 0 (21 chỉ số)**: Lấy số liệu tuần $W-1$ và tuần $W$, tính toán chênh lệch ADD và Item CLDV.
-2. **Cập nhật 4 Biểu đồ (Dải 6 tuần gần nhất)**:
-   - Cắt đúng 6 tuần: từ tuần $W - 5$ đến tuần $W$ (ví dụ Tuần 44 lấy `T39` đến `T44`).
-   - Cập nhật cả công thức `<c:f>` và bộ đệm số liệu OpenXML `<c:numCache>`, `<c:strCache>`.
-3. **Xây dựng Bảng 1 (Cách A - Động theo đội tàu & thiết bị)**:
-   - Gom nhóm tự động từ `Sheet1` theo 4 đội tàu (`A321`, `A350`, `B787`, `A320`) và loại thiết bị.
-   - Tự động merge ô STT và ô Tên đội tàu theo chuẩn Word.
-   - Điền sẵn bản nháp Nguyên nhân & Giải pháp gợi ý.
-4. **Điền Bảng 5 (Kế hoạch tuần tới W+1)**:
-   - Clone row bảo toàn 100% đường viền (border), màu nền và căn lề.
-5. **Bảo toàn định dạng văn bản**:
-   - 100% font **Times New Roman**.
-   - Cỡ chữ nội dung & bảng: **12pt**; Tiêu đề mục lớn: **14pt Đậm**.
-
----
-
-### Bước 4: Thẩm Định Kết Quả & Bàn Giao
-1. Kiểm tra file Word kết quả: `BAO CAO TUAN <W>-2026 TO GALA.docx`.
-2. Xác nhận độ cân bằng số liệu: độ lệch bảo toàn **Diff = 0**.
-3. Cung cấp đường dẫn file có thể nhấp mở trực tiếp (`file:///...`) cho người dùng.
-4. Nhắc người dùng rà soát cột Giải pháp của Bảng 1 trên Word (nếu cần bổ sung ghi chú phát sinh).
+1. Tự động tìm và đọc file Word (ưu tiên phiên bản mới nhất giữa Local và Ổ mạng nội bộ `10.4.4.14`).
+2. Quét toàn bộ cột Giải pháp của Bảng 1 bằng Regex nhận diện cú pháp chuẩn.
+3. Đối chiếu `Tàu` và `Mã ADD` với `Sheet1` trong file Excel:
+   - Cột **DEFECT**: Lấy trọn vẹn nội dung cột `Description` từ `Sheet1`.
+   - Cột **PLAN**: Có `KP` hoặc `Khắc phục` $\rightarrow$ gán `RECTIFY ADD`; có `T/S` $\rightarrow$ gán `T/S ADD`.
+   - Cột **DATE**: Lấy ngày từ câu (chuẩn hóa `DD/MM/YY`).
+   - Cột **STATION**: Lấy trạm (`HAN` hoặc `SGN`).
+   - Cột **Wo No** & **OPEN DATE**: Lấy chính xác từ `Sheet1`.
+4. Ghi đè vào Bảng 5 (clone row bảo toàn 100% border, font Times New Roman 12pt, căn giữa các cột ngày/trạm/loại, căn trái WO/Defect).
+5. Tự động đồng bộ 2 chiều: lưu cục bộ và ghi vào thư mục `TUAN <W>` trên ổ mạng CiTPD.
 
 ---
 
