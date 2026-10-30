@@ -19,6 +19,7 @@ Kỹ năng này hướng dẫn Agent tự động hóa toàn diện quy trình l
 ```text
 skills/bao-cao-thang-to-chuyen-mon/
 ├── SKILL.md                          # Hướng dẫn chính cho Agent
+├── Chay_Bao_Cao_Thang.bat            # Script chạy 1-click cho kỹ sư
 ├── scripts/
 │   ├── sync_monthly_data.py          # Module 1: Đồng bộ dải 4 tuần & cập nhật Excel tháng
 │   └── generate_monthly_report.py    # Module 2: Sinh file PPTX 8 slide & cập nhật biểu đồ, bảng
@@ -63,21 +64,22 @@ flowchart TD
 
 | Slide | Tên Nội Dung | Nguồn Dữ Liệu & Cách Xử Lý |
 | :--- | :--- | :--- |
-| **Slide 1** | Bìa Báo Cáo | Cập nhật tên tháng $M/2026$ và ngày chốt cuối tháng (`Nội bài, <last_day>/<M>/2026`). |
-| **Slide 2** | Tổng Hợp Hỏng Hóc (Phần 1) | Điền số liệu tồn đầu tháng (Mục 1), phát sinh trong tháng (Mục 2-4), phân tích PTVT/Downtime (Mục 4.1-4.3), Item CLDV mở (Mục 4.4), ADD khắc phục (Mục 5). |
-| **Slide 3** | Tổng Hợp Hỏng Hóc (Phần 2) | Điền Item CLDV đóng (Mục 5.1), tồn cuối tháng (Mục 6), KPI mục tiêu (Mục 7 - lấy từ sheet `HONG HOC PHAT SINH THANG`), chênh lệch ADD/CLDV và Đánh giá (Đạt/Chưa đạt). |
-| **Slide 4** | 4 Biểu Đồ Xu Hướng | Nối thêm điểm tháng $M$ vào 4 biểu đồ Line Markers: (1) Hỏng hóc PS & KPN, (2) ADD tồn & khắc phục, (3) Item CLDV mở/đóng, (4) Item CLDV theo 4 đội tàu. |
-| **Slide 5** | Đánh Giá Các Item CLDV | Sao chép nguyên vẹn **Bảng 1** (Bảng đánh giá Item CLDV theo 4 đội tàu kèm nguyên nhân/giải pháp) từ file Word báo cáo tuần chốt ($W_{end}$). |
-| **Slide 6** | Kết Quả Thực Hiện Kế Hoạch | Lấy từ **Bảng 2** của file Word tuần chốt ($W_{end}$) để đánh giá tiến độ kế hoạch tháng $M-1$. |
-| **Slide 7** | Phát Sinh Lưu Ý Trong Tháng | Lấy từ **Bảng 3** của file Word tuần chốt ($W_{end}$) (sự vụ nổi bật, oven hỏng, leak...). |
-| **Slide 8** | Kế Hoạch Thực Hiện Tháng Tới | Lấy từ **Bảng 4** của file Word tuần chốt ($W_{end}$) để lập kế hoạch cho tháng $M+1$. |
+| **Slide 1** | Bìa Báo Cáo | Cập nhật tên tháng $M/2026$ và ngày chốt cuối tháng (`Nội bài, <last_day>/<M>/2026`). Áp dụng font **Times New Roman**. |
+| **Slide 2** | Tổng Hợp Hỏng Hóc (Phần 1) | Điền số liệu tồn đầu tháng (Mục 1), phát sinh trong tháng (Mục 2-4), phân tích PTVT/Downtime (Mục 4.1-4.3), Item CLDV mở (Mục 4.4), ADD khắc phục (Mục 5). Font **Times New Roman**. |
+| **Slide 3** | Tổng Hợp Hỏng Hóc (Phần 2) | Điền Item CLDV đóng (Mục 5.1), tồn cuối tháng (Mục 6), KPI mục tiêu (Mục 7 - lấy từ sheet `HONG HOC PHAT SINH THANG`), chênh lệch ADD/CLDV và Đánh giá (Đạt/Chưa đạt). Font **Times New Roman**. |
+| **Slide 4** | 4 Biểu Đồ Xu Hướng | Nối thêm điểm tháng $M$ vào 4 biểu đồ Line Markers: (1) Hỏng hóc PS & KPN, (2) ADD tồn & khắc phục, (3) Item CLDV mở/đóng, (4) Item CLDV theo 4 đội tàu. Tự động căn chỉnh lưới 2x2 đối xứng chuẩn slide. |
+| **Slide 5** | Đánh Giá Các Item CLDV | Sao chép nguyên vẹn **Bảng 1** (Bảng đánh giá Item CLDV theo 4 đội tàu kèm nguyên nhân/giải pháp) từ file Word báo cáo tuần chốt ($W_{end}$). Chuẩn hóa đánh giá tháng, tự động căn chỉnh khổ bảng, độ rộng 5 cột, cỡ chữ `8.5 pt` để vừa vặn trang slide, không bị tràn đáy. Font **Times New Roman**. |
+| **Slide 6** | Kết Quả Thực Hiện Kế Hoạch | Lấy từ **Bảng 2** của file Word tuần chốt ($W_{end}$) để đánh giá tiến độ kế hoạch tháng $M$. Căn chỉnh độ cao dòng và cỡ chữ `8.5 pt` khớp slide. Font **Times New Roman**. |
+| **Slide 7** | Phát Sinh Lưu Ý Trong Tháng | Lấy từ **Bảng 3** của file Word tuần chốt ($W_{end}$) (sự vụ nổi bật, oven hỏng, leak...). Tự động chuẩn hóa 6 cột STT và ngày chốt cuối tháng. Font **Times New Roman**. |
+| **Slide 8** | Kế Hoạch Thực Hiện Tháng Tới | Lấy từ **Bảng 4** của file Word tuần chốt ($W_{end}$) để lập kế hoạch cho tháng $M+1$. Tiêu đề cột `Kế hoạch thực hiện tháng M+1`. Font **Times New Roman**. |
 
 ---
 
 ## 5. Quy Chuẩn Tài Nguyên & Mã Nguồn
 
 - Script Module 1: [`scripts/sync_monthly_data.py`](./scripts/sync_monthly_data.py)
-- Script Module 2: [`scripts/generate_monthly_report.py`](./scripts/generate_monthly_report.py)
+- Script Module 2: [`scripts/generate_monthly_report.py`](./scripts/generate_monthly_report.py) (Tích hợp tự động căn chỉnh bảng, chống tràn slide, chuẩn hóa 100% Times New Roman và chống khóa file).
+- Script tiện ích font: [`scripts/apply_font_times_new_roman.py`](./scripts/apply_font_times_new_roman.py)
 - Tài liệu bảo toàn VAECO: [`references/quy_tac_bao_toan_thang.md`](./references/quy_tac_bao_toan_thang.md)
 - Template thuyết trình mẫu: [`resources/BAO_CAO_THANG_MAU.pptx`](./resources/BAO_CAO_THANG_MAU.pptx)
 - Template số liệu mẫu: [`resources/SO_LIEU_BAO_CAO_THANG_MAU.xlsx`](./resources/SO_LIEU_BAO_CAO_THANG_MAU.xlsx)
@@ -86,11 +88,11 @@ flowchart TD
 
 ## 6. Lệnh Thực Thi Cho Kỹ Sư & Agent
 
-### Cách 1: Chạy Bằng Dòng Lệnh Python
+### Cách 1: Chạy 1-Click bằng Batch File
+Kỹ sư nhấp đúp file [`Chay_Bao_Cao_Thang.bat`](./Chay_Bao_Cao_Thang.bat) và nhập tháng, dải tuần theo gợi ý.
+
+### Cách 2: Chạy Bằng Dòng Lệnh Python
 ```bash
 # Tạo báo cáo Tháng 10 (dải tuần 41 -> 44)
 python scripts/generate_monthly_report.py --month 10 --start-week 41 --end-week 44
 ```
-
-### Cách 2: Chạy 1-Click bằng Batch File (trong thư mục làm việc của Tổ)
-Kỹ sư nhấp đúp file `Chay_Bao_Cao_Thang.bat` và nhập tháng, dải tuần theo gợi ý.

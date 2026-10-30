@@ -30,23 +30,33 @@ DEFAULT_NETWORK_WEEKLY_DIR = r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04.
 
 
 def find_weekly_docx(weekly_dir, end_week):
-    """Tìm file Word báo cáo tuần chốt (vd: TUAN 44/BAO CAO TUAN 44*.docx)."""
+    """Tìm file Word báo cáo tuần chốt (vd: TUAN 44/BAO CAO TUAN 44*.docx hoặc trực tiếp BAO CAO TUAN 44*.docx)."""
+    if not os.path.exists(weekly_dir):
+        return None
+
+    # 1. Tìm trong subfolder TUAN <end_week>
     tuan_dir = os.path.join(weekly_dir, f"TUAN {end_week}")
-    if not os.path.exists(tuan_dir):
-        # Thử tìm các folder có chứa số tuần
+    if not os.path.isdir(tuan_dir):
         for d in os.listdir(weekly_dir):
-            if f"TUAN {end_week}" in d.upper() or f"TUAN_{end_week}" in d.upper():
-                tuan_dir = os.path.join(weekly_dir, d)
+            candidate = os.path.join(weekly_dir, d)
+            if (f"TUAN {end_week}" in d.upper() or f"TUAN_{end_week}" in d.upper() or f"TUAN{end_week}" in d.upper()) and os.path.isdir(candidate):
+                tuan_dir = candidate
                 break
 
-    if os.path.exists(tuan_dir):
-        # Ưu tiên file có chứa Final hoặc TO GALA
+    if os.path.isdir(tuan_dir):
         docx_files = glob.glob(os.path.join(tuan_dir, "*.docx"))
         valid_files = [f for f in docx_files if not os.path.basename(f).startswith("~$")]
         if valid_files:
-            # Sắp xếp ưu tiên Final -> không Final
             valid_files.sort(key=lambda x: ("FINAL" in x.upper(), os.path.getmtime(x)), reverse=True)
             return valid_files[0]
+
+    # 2. Tìm trực tiếp trong weekly_dir nếu có file BAO CAO TUAN <end_week>*.docx
+    direct_files = glob.glob(os.path.join(weekly_dir, f"*TUAN*{end_week}*.docx"))
+    valid_direct = [f for f in direct_files if not os.path.basename(f).startswith("~$")]
+    if valid_direct:
+        valid_direct.sort(key=lambda x: ("FINAL" in x.upper(), os.path.getmtime(x)), reverse=True)
+        return valid_direct[0]
+
     return None
 
 
@@ -91,18 +101,71 @@ def update_chart_xml_cache(chart, new_cat, series_vals):
         print(f"Lưu ý khi cập nhật cache biểu đồ: {e}")
 
 
-def copy_docx_table_to_pptx(docx_table, pptx_table):
+def adjust_pptx_table_rows(pptx_table, target_row_count):
+    """Điều chỉnh số dòng của bảng PowerPoint bằng cách nhân bản hoặc xóa dòng."""
+    import copy
+    while len(pptx_table.rows) < target_row_count:
+        tr = pptx_table._tbl.tr_lst[-1]
+        pptx_table._tbl.append(copy.deepcopy(tr))
+    while len(pptx_table.rows) > target_row_count:
+        tr = pptx_table._tbl.tr_lst[-1]
+        pptx_table._tbl.remove(tr)
+
+
+def apply_tnr_to_presentation(prs):
+    """Đảm bảo 100% văn bản trong presentation đều sử dụng font Times New Roman."""
+    ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if shape.has_text_frame:
+                for p in shape.text_frame.paragraphs:
+                    p.font.name = "Times New Roman"
+                    for r in p.runs:
+                        r.font.name = "Times New Roman"
+                        rPr = r._r.get_or_add_rPr()
+                        for tag in ["latin", "ea", "cs"]:
+                            node = rPr.find(f"{{http://schemas.openxmlformats.org/drawingml/2006/main}}{tag}")
+                            if node is None:
+                                rPr.append(parse_xml(f'<a:{tag} {ns} typeface="Times New Roman"/>'))
+                            else:
+                                node.set("typeface", "Times New Roman")
+            elif shape.has_table:
+                for row in shape.table.rows:
+                    for cell in row.cells:
+                        for p in cell.text_frame.paragraphs:
+                            p.font.name = "Times New Roman"
+                            for r in p.runs:
+                                r.font.name = "Times New Roman"
+                                rPr = r._r.get_or_add_rPr()
+                                for tag in ["latin", "ea", "cs"]:
+                                    node = rPr.find(f"{{http://schemas.openxmlformats.org/drawingml/2006/main}}{tag}")
+                                    if node is None:
+                                        rPr.append(parse_xml(f'<a:{tag} {ns} typeface="Times New Roman"/>'))
+                                    else:
+                                        node.set("typeface", "Times New Roman")
+            elif shape.has_chart:
+                chart = shape.chart
+                if chart.has_title and chart.chart_title.has_text_frame:
+                    for p in chart.chart_title.text_frame.paragraphs:
+                        p.font.name = "Times New Roman"
+                        for r in p.runs:
+                            r.font.name = "Times New Roman"
+
+
+def copy_docx_table_to_pptx(docx_table, pptx_table, font_size_pt=None):
     """Sao chép nội dung text từ bảng Word sang bảng PowerPoint."""
-    min_rows = min(len(docx_table.rows), len(pptx_table.rows))
+    adjust_pptx_table_rows(pptx_table, len(docx_table.rows))
     min_cols = min(len(docx_table.columns), len(pptx_table.columns))
 
-    for r_idx in range(min_rows):
+    for r_idx in range(len(docx_table.rows)):
         for c_idx in range(min_cols):
             cell_txt = docx_table.rows[r_idx].cells[c_idx].text.strip()
             # Giữ nguyên cấu trúc, không làm mất format ô
             p_cell = pptx_table.cell(r_idx, c_idx)
-            if cell_txt:
-                p_cell.text = cell_txt
+            p_cell.text = cell_txt
+            if font_size_pt:
+                for p in p_cell.text_frame.paragraphs:
+                    p.font.size = pptx.util.Pt(font_size_pt)
 
 
 def generate_monthly_report(month, start_week, end_week, year=2026, summary_data=None, summary_json=None, template_pptx=None, output_pptx=None, weekly_docx_path=None):
@@ -215,6 +278,24 @@ def generate_monthly_report(month, start_week, end_week, year=2026, summary_data
     slide4 = prs.slides[3]
     chart_shapes = [s for s in slide4.shapes if s.has_chart]
     if len(chart_shapes) >= 4:
+        # Căn chỉnh kích thước và vị trí 4 biểu đồ đối xứng 2x2
+        chart_w = 5350000
+        chart_h = 2800000
+        x1, x2 = 550000, 6350000
+        y1, y2 = 600000, 3550000
+
+        chart_shapes[0].left, chart_shapes[0].top = x1, y1
+        chart_shapes[0].width, chart_shapes[0].height = chart_w, chart_h
+
+        chart_shapes[1].left, chart_shapes[1].top = x2, y1
+        chart_shapes[1].width, chart_shapes[1].height = chart_w, chart_h
+
+        chart_shapes[2].left, chart_shapes[2].top = x1, y2
+        chart_shapes[2].width, chart_shapes[2].height = chart_w, chart_h
+
+        chart_shapes[3].left, chart_shapes[3].top = x2, y2
+        chart_shapes[3].width, chart_shapes[3].height = chart_w, chart_h
+
         # Chart 1: Hỏng hóc phát sinh và KPN tổ GALA
         update_chart_xml_cache(
             chart_shapes[0].chart,
@@ -257,31 +338,107 @@ def generate_monthly_report(month, start_week, end_week, year=2026, summary_data
             slide5 = prs.slides[4]
             for shape in slide5.shapes:
                 if shape.has_table:
-                    copy_docx_table_to_pptx(doc_w.tables[1], shape.table)
-                    print("-> Đã sao chép Bảng đánh giá CLDV từ Báo cáo tuần sang Slide 5.")
+                    copy_docx_table_to_pptx(doc_w.tables[1], shape.table, font_size_pt=8.5)
+                    # Căn chỉnh bảng khớp với trang slide
+                    shape.left = 400000
+                    shape.top = 650000
+                    shape.width = 11400000
+                    t5 = shape.table
+                    t5.columns[0].width = 500000
+                    t5.columns[1].width = 1800000
+                    t5.columns[2].width = 2200000
+                    t5.columns[3].width = 3000000
+                    t5.columns[4].width = 3900000
+                    for r_idx, r in enumerate(t5.rows):
+                        r.height = pptx.util.Pt(14)
+                        for c in r.cells:
+                            c.margin_top = pptx.util.Pt(1.5)
+                            c.margin_bottom = pptx.util.Pt(1.5)
+                            c.margin_left = pptx.util.Pt(3)
+                            c.margin_right = pptx.util.Pt(3)
+                            for p in c.text_frame.paragraphs:
+                                p.font.size = pptx.util.Pt(8.5) if r_idx > 0 else pptx.util.Pt(9)
+                                p.space_before = pptx.util.Pt(0)
+                                p.space_after = pptx.util.Pt(0)
+                                p.line_spacing = 1.05
+
+                    diff_add_val = summary_data["diff_add"]
+                    diff_item_val = summary_data["diff_item"]
+                    ton_dau = summary_data["s2"]["add_ton_dau"]
+                    ton_cuoi = summary_data["s3"]["add_ton_cuoi"]
+                    item_dau = summary_data["s2"]["item_cldv_dau"]
+                    item_cuoi = summary_data["s3"]["item_cldv_cuoi"]
+                    prev_m = month - 1 if month > 1 else 12
+
+                    if len(t5.rows) > 1 and len(t5.columns) > 2:
+                        txt_eval_add = f"Tháng {month} giảm {abs(int(diff_add_val))} ADD so với tháng {prev_m} (từ {ton_dau} xuống {ton_cuoi} ADD)" if int(diff_add_val) < 0 else f"Tháng {month} tăng {abs(int(diff_add_val))} ADD so với tháng {prev_m} (từ {ton_dau} lên {ton_cuoi} ADD)"
+                        t5.cell(1, 2).text = txt_eval_add
+                    if len(t5.rows) > 2 and len(t5.columns) > 2:
+                        txt_eval_item = f"Tháng {month} giảm {abs(int(diff_item_val))} items so với tháng {prev_m} (từ {item_dau} xuống {item_cuoi} item), trong đó đội tàu A350 giảm xuống {summary_data['fleet_cldv']['A350']} item"
+                        t5.cell(2, 2).text = txt_eval_item
+                    print("-> Đã sao chép và chuẩn hóa Bảng đánh giá CLDV từ Báo cáo tuần sang Slide 5.")
                     break
 
-        # SLIDE 6: Kế hoạch tháng trước -> Bảng 2 trong Word
+        # SLIDE 6: Kế hoạch thực hiện -> Bảng 2 trong Word
         if len(doc_w.tables) > 2 and len(prs.slides) > 5:
             slide6 = prs.slides[5]
             for shape in slide6.shapes:
                 if shape.has_text_frame and "KẾ HOẠCH" in shape.text_frame.text.upper():
-                    shape.text_frame.text = f"KẾT QUẢ THỰC HIỆN THEO KẾ HOẠCH THÁNG {month - 1 if month > 1 else 12}"
+                    shape.text_frame.text = f"KẾT QUẢ THỰC HIỆN THEO KẾ HOẠCH THÁNG {month}"
                 elif shape.has_table:
-                    copy_docx_table_to_pptx(doc_w.tables[2], shape.table)
-                    print("-> Đã cập nhật Bảng kết quả thực hiện kế hoạch trên Slide 6.")
+                    copy_docx_table_to_pptx(doc_w.tables[2], shape.table, font_size_pt=8.5)
+                    shape.left = 400000
+                    shape.top = 650000
+                    shape.width = 11400000
+                    t6 = shape.table
+                    for r_idx, r in enumerate(t6.rows):
+                        r.height = pptx.util.Pt(14)
+                        for c in r.cells:
+                            c.margin_top = pptx.util.Pt(1.5)
+                            c.margin_bottom = pptx.util.Pt(1.5)
+                            c.margin_left = pptx.util.Pt(3)
+                            c.margin_right = pptx.util.Pt(3)
+                            for p in c.text_frame.paragraphs:
+                                p.font.size = pptx.util.Pt(8.5) if r_idx > 0 else pptx.util.Pt(9)
+                                p.space_before = pptx.util.Pt(0)
+                                p.space_after = pptx.util.Pt(0)
+                                p.line_spacing = 1.05
+                    # Chuẩn hóa tiêu đề cột
+                    if len(t6.columns) > 4:
+                        t6.cell(0, 4).text = f"Kế hoạch thực hiện tháng {month}"
+                    if len(t6.columns) > 5:
+                        t6.cell(0, 5).text = f"Kết quả thực hiện tháng {month}"
+                    print(f"-> Đã cập nhật Bảng kết quả thực hiện kế hoạch tháng {month} trên Slide 6.")
 
-        # SLIDE 7: Phát sinh lưu ý trong tháng
+        # SLIDE 7: Phát sinh lưu ý trong tháng -> Bảng 3 trong Word
         if len(prs.slides) > 6:
             slide7 = prs.slides[6]
             for shape in slide7.shapes:
-                if shape.has_text_frame and "CÁC PHÁT SINH" in shape.text_frame.text.upper():
-                    shape.text_frame.text = f"CÁC PHÁT SINH LƯU Ý TRONG THÁNG {month}"
-            if len(doc_w.tables) > 3:
-                for shape in slide7.shapes:
-                    if shape.has_table:
-                        copy_docx_table_to_pptx(doc_w.tables[3], shape.table)
-                        print("-> Đã cập nhật Bảng phát sinh lưu ý trên Slide 7.")
+                if shape.has_text_frame:
+                    txt = shape.text_frame.text.strip()
+                    if "CÁC PHÁT SINH" in txt.upper():
+                        shape.text_frame.text = f"CÁC PHÁT SINH LƯU Ý TRONG THÁNG {month}"
+                    elif "/" in txt and len(txt) <= 10:
+                        shape.text_frame.text = date_str
+                elif shape.has_table and len(doc_w.tables) > 3:
+                    t_w3 = doc_w.tables[3]
+                    t7 = shape.table
+                    adjust_pptx_table_rows(t7, len(t_w3.rows))
+                    # Nếu bảng PPTX có cột STT (6 cột) mà Word có 5 cột
+                    if len(t7.columns) == 6 and len(t_w3.columns) == 5:
+                        for r_idx in range(len(t_w3.rows)):
+                            t7.cell(r_idx, 0).text = "STT" if r_idx == 0 else str(r_idx)
+                            for c_idx in range(5):
+                                t7.cell(r_idx, c_idx + 1).text = t_w3.rows[r_idx].cells[c_idx].text.strip()
+                    else:
+                        copy_docx_table_to_pptx(t_w3, t7, font_size_pt=9.5)
+                    
+                    # Set font size cho toàn bộ ô trong bảng Slide 7
+                    for r in t7.rows:
+                        for cell in r.cells:
+                            for p in cell.text_frame.paragraphs:
+                                p.font.size = pptx.util.Pt(9.5)
+                    print(f"-> Đã cập nhật Bảng phát sinh lưu ý tháng {month} trên Slide 7.")
 
         # SLIDE 8: Kế hoạch thực hiện tháng tới -> Bảng 4 trong Word
         if len(doc_w.tables) > 4 and len(prs.slides) > 7:
@@ -291,13 +448,38 @@ def generate_monthly_report(month, start_week, end_week, year=2026, summary_data
                 if shape.has_text_frame and "KẾ HOẠCH" in shape.text_frame.text.upper():
                     shape.text_frame.text = f"KẾ HOẠCH THỰC HIỆN THÁNG {next_m}"
                 elif shape.has_table:
-                    copy_docx_table_to_pptx(doc_w.tables[4], shape.table)
+                    copy_docx_table_to_pptx(doc_w.tables[4], shape.table, font_size_pt=9.5)
+                    t8 = shape.table
+                    if len(t8.columns) > 4:
+                        t8.cell(0, 4).text = f"Kế hoạch thực hiện tháng {next_m}"
                     print(f"-> Đã cập nhật Bảng kế hoạch tháng {next_m} trên Slide 8.")
     else:
         print(f"Lưu ý: Chưa tìm thấy file Word tuần {end_week}, Slide 5-8 giữ nguyên theo template mẫu.")
 
-    prs.save(output_pptx)
-    print(f"=== ĐÃ XUẤT BÁO CÁO THÁNG THÀNH CÔNG: {output_pptx} ===")
+    # Chuẩn hóa 100% font chữ sang Times New Roman cho toàn bộ slide
+    apply_tnr_to_presentation(prs)
+
+    try:
+        prs.save(output_pptx)
+        print(f"=== ĐÃ XUẤT BÁO CÁO THÁNG THÀNH CÔNG: {output_pptx} ===")
+    except PermissionError:
+        alt_output = output_pptx.replace(".pptx", " (Can chinh).pptx")
+        prs.save(alt_output)
+        print(f"Lưu ý: File {output_pptx} đang được mở trong ứng dụng khác. Đã lưu sang: {alt_output}")
+
+    # Đồng bộ lưu một bản vào thư mục dự án cục bộ nếu output là đường dẫn mạng
+    local_target_dir = os.path.join(base_dir, f"THANG {month}")
+    local_output_pptx = os.path.join(local_target_dir, f"BAO CAO THANG {month} {year} - GALA.pptx")
+    if os.path.abspath(output_pptx) != os.path.abspath(local_output_pptx):
+        os.makedirs(local_target_dir, exist_ok=True)
+        try:
+            prs.save(local_output_pptx)
+            print(f"-> Đã đồng bộ lưu bản cục bộ tại: {local_output_pptx}")
+        except PermissionError:
+            alt_local = local_output_pptx.replace(".pptx", " (Can chinh).pptx")
+            prs.save(alt_local)
+            print(f"-> Đã đồng bộ lưu bản cục bộ tại: {alt_local}")
+
     return output_pptx
 
 

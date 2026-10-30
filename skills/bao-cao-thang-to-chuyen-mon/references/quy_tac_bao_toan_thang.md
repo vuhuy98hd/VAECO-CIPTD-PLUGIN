@@ -67,7 +67,16 @@ File Excel tháng cần cập nhật tại các vị trí:
 ## 4. Quy Tắc Sao Chép Từ Báo Cáo Tuần Sang PPTX (Slide 5, 6, 7, 8)
 
 Lấy trực tiếp từ file Word báo cáo tuần chốt ($W_{end}$):
-- **Slide 5 (Đánh giá các item CLDV)**: Lấy nguyên vẹn **Bảng 1 (Table 1)** của Báo cáo tuần $W_{end}$.
-- **Slide 6 (Kết quả thực hiện kế hoạch tháng)**: Lấy từ **Bảng 2 (Table 2)** của Báo cáo tuần $W_{end}$.
-- **Slide 7 (Các phát sinh lưu ý trong tháng)**: Lấy từ **Bảng 3 (Table 3)** của Báo cáo tuần $W_{end}$.
-- **Slide 8 (Kế hoạch thực hiện tháng tới)**: Lấy từ **Bảng 4 (Table 4)** của Báo cáo tuần $W_{end}$.
+- **Slide 5 (Đánh giá các item CLDV)**: Lấy nguyên vẹn **Bảng 1 (Table 1)** của Báo cáo tuần $W_{end}$. Chuẩn hóa đánh giá ADD tồn và Item CLDV sang mức tháng $M$ so với tháng $M-1$.
+- **Slide 6 (Kết quả thực hiện kế hoạch tháng)**: Lấy từ **Bảng 2 (Table 2)** của Báo cáo tuần $W_{end}$ để đánh giá tiến độ kế hoạch tháng $M$.
+- **Slide 7 (Các phát sinh lưu ý trong tháng)**: Lấy từ **Bảng 3 (Table 3)** của Báo cáo tuần $W_{end}$ (sự vụ nổi bật, oven hỏng, leak...). Tự động chuẩn hóa cột STT và ngày chốt cuối tháng.
+- **Slide 8 (Kế hoạch thực hiện tháng tới)**: Lấy từ **Bảng 4 (Table 4)** của Báo cáo tuần $W_{end}$ để lập kế hoạch cho tháng $M+1$.
+
+---
+
+## 5. Quy Chuẩn Trình Bày & Định Dạng Hiển Thị PPTX
+
+- **Font chữ thống nhất**: Bắt buộc **100% Times New Roman** cho toàn bộ văn bản, tiêu đề, số trang và bảng biểu. Thiết lập đồng bộ 3 thuộc tính OpenXML (`latin`, `ea`, `cs`) và `altLang="vi-VN"`.
+- **Căn chỉnh lưới biểu đồ Slide 4**: Lưới 2x2 đối xứng (`width = 5.350.000`, `height = 2.800.000`), khoảng cách lề và khe hở đều đặn, không chạm đáy slide.
+- **Căn chỉnh bảng Slide 5 (Đánh giá CLDV)**: Khổ bảng tối ưu `width = 11.400.000`, `left = 400.000`, `top = 650.000`, cỡ chữ `8.5 pt` (tiêu đề `9 pt`), lề ô nhỏ gọn `1.5 pt` x `3 pt`, giãn dòng `1.05`, đảm bảo hiển thị trọn vẹn 14 dòng không bị tràn ra ngoài trang chiếu.
+- **An toàn ghi file**: Bắt ngoại lệ `PermissionError` khi kỹ sư đang mở file PPTX trên mạng để tự động lưu sang file bổ trợ `... (Can chinh).pptx` và luôn đồng bộ bản lưu cục bộ trong workspace `THANG <M>/`.
