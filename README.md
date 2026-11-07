@@ -1,4 +1,4 @@
-﻿# VAECO CiTPD Cabin Engineering Plugin (`vaeco-citpd-plugin`)
+# VAECO CiTPD Cabin Engineering Plugin (`vaeco-citpd-plugin`)
 
 Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ kỹ thuật hàng không cho **Google Antigravity**, được phát triển chuyên biệt cho **Chi nhánh Bảo dưỡng Nội thất máy bay (CiTPD - VAECO)**.
 
@@ -96,7 +96,7 @@ Trước khi chạy báo cáo, anh có thể chuẩn bị file theo bảng tóm 
 ### Cách 2: Triển khai cho đồng nghiệp qua GitHub
 1. Mở Terminal/CMD trên máy đồng nghiệp:
    ```bash
-   git clone <URL_REPO_GITHUB_CUA_BAN> "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin"
+   git clone https://github.com/vuhuy98hd/VAECO-CIPTD-PLUGIN.git "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin"
    ```
 2. Khởi động lại Antigravity.
 
