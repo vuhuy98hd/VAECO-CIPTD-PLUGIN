@@ -1,9 +1,10 @@
 {
   "name": "vaeco-citpd-plugin",
   "displayName": "VAECO CiTPD Cabin Engineering",
-  "version": "1.4.0",
-  "description": "Bộ kỹ năng tự động hóa nghiệp vụ kỹ thuật nội thất máy bay (CiTPD - VAECO): lập báo cáo tuần, báo cáo tháng chuyên môn Tổ Galley - Lavatory, chỉ số hỏng hóc tháng, chuẩn hóa 12 cột và phân khoang C/YD, phân tổ chuyên môn KPN.",
+  "version": "1.5.0",
+  "description": "Bộ kỹ năng tự động hóa nghiệp vụ kỹ thuật nội thất máy bay (CiTPD - VAECO): tổng hợp báo cáo tuần toàn diện các tổ về Tổ MP, lập báo cáo tuần, báo cáo tháng chuyên môn Tổ Galley - Lavatory, chỉ số hỏng hóc tháng, chuẩn hóa 12 cột và phân khoang C/YD, phân tổ chuyên môn KPN.",
   "suggestedPrompts": [
+    "Tổng hợp báo cáo tuần toàn diện các tổ về Tổ MP",
     "Lập báo cáo tuần cho Tổ Galley - Lavatory",
     "Lập báo cáo tháng cho Tổ Galley - Lavatory",
     "Tạo báo cáo chỉ số hỏng hóc tháng và chuẩn hóa phân khoang C/YD từ file AMOS"

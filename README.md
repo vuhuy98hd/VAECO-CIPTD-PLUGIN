@@ -4,9 +4,16 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
 
 ---
 
-## 📦 Danh Sách Kỹ Năng Tích Hợp (5 Skills)
+## 📦 Danh Sách Kỹ Năng Tích Hợp (7 Skills)
 
-### 1. `tong-hop-so-lieu-hong-hoc-c-yd`
+### 1. `tong-hop-bao-cao-tuan-to-mp` (Mới)
+- **Chức năng:**
+  - Master Aggregator cấp Chi nhánh: tự động tổng hợp toàn diện từ **11 báo cáo thành phần** (7 tổ chuyên môn RTVD, IFEC, YFC, GALA, LAMINATE, OTHER, GHE C/YD; 2 khối nội trường CIHAB & CISGB; 2 khối ngoại trường CIHAL & CISGL; xưởng sửa chữa CiR&P; tổ Engineering EE).
+  - Tự động tích hợp và ghép chuẩn xác **69 bảng biểu** vào Báo cáo Master Word (`BAO CAO TUAN <N>-2026 TO MP.docx`).
+  - Tự động cập nhật sheet `Sheet2` trong file Excel theo dõi chỉ số tuần (`CHỈ SỐ HỎNG HÓC CÁC TUẦN...xlsx`), bảo toàn nguyên vẹn 100% công thức `SUM`, trừ và định dạng màu sắc.
+- **Thư mục:** `skills/tong-hop-bao-cao-tuan-to-mp/`
+
+### 2. `tong-hop-so-lieu-hong-hoc-c-yd`
 - **Chức năng:** 
   - Thay thế macro VBA cũ, tự động chuẩn hóa **12 cột tiêu chuẩn** cho các file thô AMOS (`ADD CLOSED`, `ADD PHAT SINH`, `ADD TON DONG`, `FINDING`, `KPN CAB`).
   - Tự động tra cứu `AC Type` (108 tàu bay hoặc file nội bộ mạng LAN).
@@ -56,7 +63,18 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
 
 Trước khi chạy báo cáo, anh có thể chuẩn bị file theo bảng tóm tắt dưới đây (hoặc nhắn *"Kiểm tra thư mục..."* để trợ lý tự động rà soát):
 
-### 1. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng (`tao-chi-so-hong-hoc-thang`)
+### 1. Tổng Hợp Báo Cáo Tuần Toàn Diện Về Tổ MP (`tong-hop-bao-cao-tuan-to-mp`)
+*Master Aggregator cấp Chi nhánh, tổng hợp từ 11 đơn vị thành Master Word (69 bảng) và Excel Sheet2.*
+
+| STT | Khối báo cáo | File cần có trong thư mục tuần | Từ khóa nhận diện file | Tác dụng |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **7 Tổ Chuyên Môn** | File Word báo cáo tuần của 7 tổ | `RTVD`, `IFEC`, `YFC`, `GALA`, `LAMINATE`, `OTHER`, `GHE C` | Lập Bảng 0 (T00), cập nhật Sheet2 và các Bảng 2–37 |
+| **2** | **Nội Trường** | File Excel CIHAB và CISGB | `*FINAL*.xlsx` / `*CIHAB*.xlsx`, `*CISGB*.xlsx` | Trích xuất các Bảng 38–48 (Tàu định kỳ, phát sinh, kế hoạch) |
+| **3** | **Ngoại Trường** | File Word CIHAL và CISGL | `*CiHAL*.docx`, `*CiSGL*.docx` | Cập nhật các Bảng 49–60 (PVB, công việc khác, kế hoạch) |
+| **4** | **Xưởng & Kỹ Thuật** | File Word xưởng CiR&P và Tổ EE | `*CiR&P*.docx`, `*TO EE*.docx` | Cập nhật các Bảng 61–68 (Sửa chữa sản xuất, SO Engineering) |
+| **5** | **File Chỉ Số Tuần** | `CHỈ SỐ HỎNG HÓC CÁC TUẦN...xlsx` | `*CHỈ SỐ*.xlsx` / `*CHI SO*.xlsx` | Cập nhật Sheet2 với 100% công thức SUM bảo toàn |
+
+### 2. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng (`tao-chi-so-hong-hoc-thang`)
 *Tạo file `CHI SO HONG HOC - T<x> - CT.xlsx` với 100% công thức `SUM` và số dư kế thừa chuẩn.*
 
 | STT | File cần có | Tên file nhận diện | Nguồn xuất dữ liệu | Tác dụng trong báo cáo |

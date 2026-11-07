@@ -1,0 +1,35 @@
+{
+  "description": "Bản đồ ánh xạ 69 bảng biểu Báo cáo Master Tuần của Tổ MP (CiTPD)",
+  "sections": {
+    "header_summary": {
+      "table_index": 0,
+      "description": "Bảng 0: Tổng hợp chỉ số 7 tổ chuyên môn",
+      "sources": ["RTVD", "IFEC", "YFC", "GALA", "LAMINATE", "OTHER", "GHE C/YD"]
+    },
+    "flight_impact_add": {
+      "table_index": 1,
+      "description": "Bảng ADD ảnh hưởng khai thác liên quan hệ thống máy bay (chiller, power...)"
+    },
+    "teams": {
+      "RTVD": {"tables": [2, 3, 4, 5, 6], "source_tables": [1, 2, 3, 4, 5]},
+      "IFEC": {"tables": [7, 8, 9, 10, 11, 12], "source_tables": [6, 1, 2, 3, 4, 5]},
+      "YFC": {"tables": [13, 14, 15, 16, 17], "source_tables": [1, 2, "3+4", 5, 6]},
+      "GALA": {"tables": [18, 19, 20, 21, 22], "source_tables": [1, 2, 3, 4, 5]},
+      "LAMINATE": {"tables": [23, 24, 25, 26, 27], "source_tables": [1, 2, 3, 4, 5]},
+      "OTHER": {"tables": [28, 29, 30, 31, 32], "source_tables": [1, 2, 3, 4, 5]},
+      "GHE_C_YD": {"tables": [33, 34, 35, 36, 37], "source_tables": [1, 2, 3, 4, 5]}
+    },
+    "base_maintenance": {
+      "CIHAB": {"tables": [38, 39, 40, 41, 42, 43], "source_excel_rows": "FINAL.xlsx"},
+      "CISGB": {"tables": [44, 45, 46, 47, 48], "source_excel_rows": "CISGB.xlsx"}
+    },
+    "line_maintenance": {
+      "CIHAL": {"tables": [49, 50, 51, 52, 53, 54], "source_tables": [0, 1, 2, 3, 4, 5]},
+      "CISGL": {"tables": [55, 56, 57, 58, 59, 60], "source_tables": [0, 1, 2, 3, 4, 5]}
+    },
+    "shop_and_engineering": {
+      "CiRP": {"tables": [61, 62, 63, 64], "source_tables": [0, 1, 2, 3]},
+      "TO_EE": {"tables": [65, 66, 67, 68], "source_tables": [0, 1, 2, 3]}
+    }
+  }
+}
