@@ -33,3 +33,18 @@ Quy tắc này áp dụng cho toàn bộ các tác vụ xử lý dữ liệu, ph
 ## 4. Định Dạng Báo Cáo Excel
 - Chuẩn hóa cấu trúc 12 cột AMOS đồng bộ.
 - Báo cáo chỉ số hàng tháng (`CHI SO HONG HOC - T<x> - CT.xlsx`) phải đảm bảo 100% công thức `SUM`, phép trừ toán học, đường viền (border) và màu sắc nhận diện chuẩn của Trung tâm/Chi nhánh.
+
+---
+
+## 5. Quy Chuẩn Mở Rộng & Thêm Skills Mới
+- **Bắt buộc hỏi ý kiến người dùng và chỉ định plugin đích trước khi thêm skill mới**: Trước khi tạo mới, tích hợp hoặc bổ sung bất kỳ kỹ năng (skill) nào, trợ lý/AI **BẮT BUỘC phải hỏi ý kiến người dùng và chỉ được thực hiện khi có sự đồng ý/xác nhận từ người dùng**.
+- **Xác định rõ plugin đích**: AI phải luôn hỏi rõ người dùng muốn thêm skill mới này vào plugin nào:
+  + `vaeco-citpd-plugin`: Kỹ thuật nội thất máy bay (CiTPD).
+  + `vaeco-ai-skill-plugin`: Tổ Chuyển đổi số & Nhóm AI.
+- **Khi đề xuất skill mới, cần trình bày rõ**:
+  1. Tên skill và mục đích/nghiệp vụ phục vụ.
+  2. Plugin đích được đề xuất/chọn để đặt skill.
+  3. Cấu trúc thư mục, scripts và tài liệu dự kiến.
+  4. Lý do cần bổ sung thay vì cập nhật skill hiện có.
+- Tuyệt đối không tự ý tạo thư mục skill hoặc sửa file cấu hình plugin để thêm skill khi chưa có xác nhận từ người dùng.
+

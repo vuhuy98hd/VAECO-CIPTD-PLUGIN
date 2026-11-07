@@ -38,6 +38,10 @@ ANCHOR_WEEK = 43
 ANCHOR_START_DATE = datetime(2026, 10, 15)
 NUM_CHART_WEEKS = 6  # Lấy chuẩn 6 tuần gần nhất
 
+NETWORK_ROOT = Path(
+    r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
+)
+
 SHEET_WEEKLY = "SO LIEU BAO CAO TUAN 2026"
 SHEET_ITEM = "ADD DONG MO THEO TUAN"
 SHEET_DETAIL = "Sheet1"
@@ -470,6 +474,11 @@ def main():
         
         candidates = [
             Path.cwd() / target_name,
+            NETWORK_ROOT / target_name,
+            NETWORK_ROOT / f"TUAN {prev_week}" / target_name,
+            NETWORK_ROOT / f"TUAN {prev_week}" / f"BAO CAO TUAN {prev_week}-2026 TO GALA.docx",
+            NETWORK_ROOT / "TUAN 44" / "BAO CAO TUAN 44-2026 TO GALA.docx",
+            NETWORK_ROOT / "TUAN 43" / "BAO CAO TUAN 43-2026 TO GALA-Final.docx",
             Path(__file__).parent / target_name,
             Path(__file__).parent.parent / target_name,
             Path(__file__).parent.parent / "resources" / target_name,
@@ -479,11 +488,26 @@ def main():
                 return c
         
         # Thử tìm theo wildcard pattern
-        search_dirs = [Path.cwd(), Path(__file__).parent, Path(__file__).parent.parent, Path(__file__).parent.parent / "resources"]
+        search_dirs = [
+            Path.cwd(),
+            NETWORK_ROOT,
+            NETWORK_ROOT / f"TUAN {prev_week}",
+            NETWORK_ROOT / "TUAN 44",
+            NETWORK_ROOT / "TUAN 43",
+            Path(__file__).parent,
+            Path(__file__).parent.parent,
+            Path(__file__).parent.parent / "resources",
+        ]
         for sdir in search_dirs:
-            matches = list(sdir.glob(pattern))
-            if matches:
-                return matches[0]
+            if sdir.exists():
+                matches = list(sdir.glob(pattern))
+                if matches:
+                    return matches[0]
+                # Thử thêm pattern dấu gạch dưới nếu cần
+                alt_pattern = pattern.replace(" ", "_")
+                alt_matches = list(sdir.glob(alt_pattern))
+                if alt_matches:
+                    return alt_matches[0]
         return target_path
 
     excel_path = resolve_file(args.excel, "*SO LIEU BAO CAO HANG TUAN*.xlsx")
@@ -865,6 +889,17 @@ def main():
 
     if temp_docx.exists():
         temp_docx.unlink()
+
+    # Đồng bộ lên ổ mạng thư mục TUAN <W> nếu có kết nối
+    try:
+        if NETWORK_ROOT.exists():
+            network_week_dir = NETWORK_ROOT / f"TUAN {week}"
+            network_week_dir.mkdir(parents=True, exist_ok=True)
+            network_word = network_week_dir / out_word.name
+            shutil.copy2(out_word, network_word)
+            print(f"[✓] Đã tự động đồng bộ file Word lên ổ mạng CiTPD: {network_word}")
+    except Exception as e:
+        print(f"[Cảnh báo] Chưa đồng bộ lên ổ mạng được ({e}).")
 
     print(f"\n[THÀNH CÔNG] Đã sinh file Báo Cáo Tuần hoàn chỉnh:")
     print(f"👉 File Word: {out_word.resolve()}")

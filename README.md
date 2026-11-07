@@ -1,22 +1,22 @@
-# VAECO Aviation Engineering Skills Plugin
+﻿# VAECO CiTPD Cabin Engineering Plugin (`vaeco-citpd-plugin`)
 
 Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ kỹ thuật hàng không cho **Google Antigravity**, được phát triển chuyên biệt cho **Chi nhánh Bảo dưỡng Nội thất máy bay (CiTPD - VAECO)**.
 
 ---
 
-## 📦 Danh Sách Kỹ Năng Tích Hợp (Skills)
+## 📦 Danh Sách Kỹ Năng Tích Hợp (5 Skills)
 
 ### 1. `tong-hop-so-lieu-hong-hoc-c-yd`
 - **Chức năng:** 
   - Thay thế macro VBA cũ, tự động chuẩn hóa **12 cột tiêu chuẩn** cho các file thô AMOS (`ADD CLOSED`, `ADD PHAT SINH`, `ADD TON DONG`, `FINDING`, `KPN CAB`).
   - Tự động tra cứu `AC Type` (108 tàu bay hoặc file nội bộ mạng LAN).
-  - Phân loại chính xác cột thứ 13 **`PHAN KHOANG`** (Khoang C, Khoang YD, Khoang Y, Cockpit) theo danh mục mã `@MPS` và rules vùng cabin.
+  - Phân loại chính xác cột thứ 13 **`PHAN KHOANG`** (`KHOANG C`, `KHOANG YD`, `KHOANG Y`, `COCKPIT`) theo danh mục mã `@MPS` và rules vùng cabin.
 - **Thư mục:** `skills/tong-hop-so-lieu-hong-hoc-c-yd/`
 
 ### 2. `phan-to-hong-hoc-kpn`
 - **Chức năng:**
   - Phân loại chuyên môn hỏng hóc nội thất cabin từ dữ liệu `KPN CAB`, `FINDING CAB`, `FINDING NRC`.
-  - Tự động xác định tổ phụ trách (Tổ Ghế, Tổ Composite, Tổ Thiết Bị Buồng Lái...) dựa trên bộ quy tắc chuyên sâu trong `rules_config.json`.
+  - Tự động xác định tổ phụ trách (Tổ Ghế, Tổ Composite, Tổ Thiết Bị Buồng Lái, Tổ Vệ Sinh/Thảm...) dựa trên bộ quy tắc chuyên sâu trong `rules_config.json`.
   - Xuất báo cáo có giải trình lý do và quy tắc áp dụng.
 - **Thư mục:** `skills/phan-to-hong-hoc-kpn/`
 
@@ -39,6 +39,16 @@ Plugin tích hợp toàn diện các kỹ năng tự động hóa nghiệp vụ 
   - Cập nhật số liệu vào file `SO LIEU BAO CAO THANG.xlsx` (bảng mở/đóng, phân rã 4 đội tàu, phát sinh/KPN và KPI mục tiêu).
   - Tự động sinh file thuyết trình PowerPoint 8 slide chuẩn (`.pptx`): cập nhật Bảng S2 & S3, 4 biểu đồ S4, sao chép Bảng đánh giá CLDV S5 từ báo cáo tuần chốt, kết quả kế hoạch S6, phát sinh S7 và kế hoạch tháng mới S8.
 - **Thư mục:** `skills/bao-cao-thang-to-chuyen-mon/`
+
+### 6. `viet-code-sql-amos`
+- **Chức năng:**
+  - Đóng vai trò **Trợ lý Chuyên gia Cơ sở dữ liệu AMOS** cho kỹ sư VAECO.
+  - Phân tích yêu cầu nghiệp vụ, đối chiếu dữ liệu Frontend (ảnh chụp lưới AMOS hoặc file Excel xuất từ AMOS như `Workorder Text Overview...xlsx`) và Live Log Console (ghi log APN 8) để **reverse-engineer (dịch ngược)** thành **01 câu lệnh SQL duy nhất (PostgreSQL)** chuẩn xác 100%.
+  - Tích hợp sẵn 2 bộ tài liệu nền tảng bất biến:
+    1. *Cẩm nang Kiến trúc Dữ liệu AMOS VAECO* (`vaeco_data_structure_manual.md`): bao phủ 33 phân hệ (Requirement, Taskcard, Work Template, Event, Work Order, Work Package, ETLB, ADD/DIL MEL/CDL/NEF, Order, Receiving, Pickslip...).
+    2. *Từ điển Dữ liệu AMOS toàn diện* (`amos_schema.db` từ Swiss AviationSoftware): hơn 2.780 bảng, hàng chục nghìn trường dữ liệu, chuẩn khóa `[P]` (Primary Key) và `[I]` (Index/Foreign Key).
+  - Tự động áp dụng chuẩn lưu trữ đặc thù AMOS: chuyển đổi ngày tháng integer (neo `1971-12-31`), giờ phút integer/decimal, loại trừ bản ghi xóa mềm `status <> 9`, join chuẩn xác.
+- **Thư mục:** `skills/viet-code-sql-amos/`
 
 ---
 
@@ -79,14 +89,14 @@ Trước khi chạy báo cáo, anh có thể chuẩn bị file theo bảng tóm 
 
 ### Cách 1: Trên máy phát triển (Dev)
 1. Chạy file `Cai_Dat_Plugin.bat` (nhấp đúp chuột).
-2. Script sẽ tự động tạo một liên kết (Directory Junction) từ thư mục này sang:
-   `%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin`
+2. Script sẽ tự động sao chép thư mục plugin sang:
+   `%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin`
 3. Khởi động lại **Google Antigravity**. Plugin sẽ lập tức xuất hiện trong danh sách plugin hoạt động.
 
 ### Cách 2: Triển khai cho đồng nghiệp qua GitHub
 1. Mở Terminal/CMD trên máy đồng nghiệp:
    ```bash
-   git clone <URL_REPO_GITHUB_CUA_BAN> "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin"
+   git clone <URL_REPO_GITHUB_CUA_BAN> "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin"
    ```
 2. Khởi động lại Antigravity.
 
@@ -96,10 +106,10 @@ Trước khi chạy báo cáo, anh có thể chuẩn bị file theo bảng tóm 
 
 ### 1. Đưa lên GitHub lần đầu (Chủ sở hữu):
 ```bash
-cd "F:\ANTIGRAVITY PROJECT\00. VAECO SKILLS PLUGIN"
+cd "C:\Users\vae03779\.gemini\config\plugins\vaeco-citpd-plugin"
 git init
 git add .
-git commit -m "Initial commit: VAECO skills plugin v1.0.0"
+git commit -m "Initial commit: VAECO skills plugin v1.3.0"
 git branch -M main
 git remote add origin https://github.com/<tai-khoan>/<ten-repo-private>.git
 git push -u origin main
@@ -132,10 +142,10 @@ Lập báo cáo tuần 44 cho Tổ Galley - Lavatory
 * **Hoặc chạy bằng dòng lệnh (Terminal / PowerShell):**
 ```powershell
 # Bước 1: Đồng bộ dữ liệu Google Sheets vào Excel mạng nội bộ
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\sync_weekly_data.py" --week 44
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\sync_weekly_data.py" --week 44
 
 # Bước 2: Sinh file Word và cập nhật 4 biểu đồ vào folder TUAN 44
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\generate_weekly_report.py" --week 44
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\bao-cao-tuan-to-chuyen-mon\scripts\generate_weekly_report.py" --week 44
 ```
 
 ---
@@ -152,12 +162,12 @@ Lập báo cáo Tháng 10 cho Tổ Galley - Lavatory (tính từ tuần 41 đế
 * **Hoặc chạy bằng dòng lệnh (Terminal / PowerShell):**
 ```powershell
 # Tạo báo cáo Tháng 10 (dải tuần 41 -> 44)
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\bao-cao-thang-to-chuyen-mon\scripts\generate_monthly_report.py" --month 10 --start-week 41 --end-week 44
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\bao-cao-thang-to-chuyen-mon\scripts\generate_monthly_report.py" --month 10 --start-week 41 --end-week 44
 ```
 
 ---
 
-### 2. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng
+### 3. Báo Cáo Chỉ Số Hỏng Hóc Hàng Tháng
 > Tự động kiểm tra 4 file đầu vào $\rightarrow$ Format 12 cột $\rightarrow$ Phân tổ KPN $\rightarrow$ Kế thừa đầu kỳ $\rightarrow$ Xuất file `CHI SO HONG HOC - T<x> - CT.xlsx`.
 
 * **Dán vào Chat Antigravity:**
@@ -171,15 +181,15 @@ Tạo báo cáo chỉ số hỏng hóc tháng 10 từ các file trong thư mục
 * **Hoặc chạy bằng dòng lệnh (PowerShell):**
 ```powershell
 # Kiểm tra file đủ/thiếu trước khi chạy
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --check-only
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --check-only
 
 # Tạo báo cáo tháng mới (ví dụ tháng 10):
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --month 10 --output "CHI SO HONG HOC - T10 - CT.xlsx"
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\tao-chi-so-hong-hoc-thang\scripts\generate_monthly_report.py" --month 10 --output "CHI SO HONG HOC - T10 - CT.xlsx"
 ```
 
 ---
 
-### 3. Chuẩn Hóa 12 Cột & Phân Khoang C / YD (Thay Thế Macro VBA)
+### 4. Chuẩn Hóa 12 Cột & Phân Khoang C / YD (Thay Thế Macro VBA)
 > Chuẩn hóa 12 cột AMOS, tra cứu AC Type và phân khoang C, YD, Y, Cockpit vào cột 13.
 
 * **Dán vào Chat Antigravity:**
@@ -193,10 +203,52 @@ Chuẩn hóa format 12 cột và phân khoang cho file [ĐƯỜNG_DẪN_FILE_EXC
 
 ---
 
-### 4. Phân Tổ Chuyên Môn KPN (Tổ Ghế, Composite, Buồng lái...)
+### 5. Phân Tổ Chuyên Môn KPN (Tổ Ghế, Composite, Buồng lái...)
 > Đọc mô tả hỏng hóc cabin, phân tổ kèm cột giải trình lý do và mức độ tin cậy.
 
 * **Dán vào Chat Antigravity:**
 ```text
 Phân tổ chuyên môn hỏng hóc cabin cho file [ĐƯỜNG_DẪN_FILE_KPN_HOẶC_FINDING]
 ```
+
+---
+
+### 6. Viết Code SQL AMOS Trích Xuất Dữ Liệu (Live Log & Frontend)
+> Dịch ngược log APN 8 và file báo cáo AMOS thành câu lệnh SQL PostgreSQL duy nhất, tối ưu hiệu năng.
+
+* **Dán vào Chat Antigravity:**
+```text
+Tôi có file log APN 8 và file Excel Workorder xuất từ AMOS trong thư mục [ĐƯỜNG_DẪN]. Hãy viết 1 câu lệnh SQL PostgreSQL trích xuất chuẩn xác dữ liệu này.
+```
+```text
+Tra cứu cấu trúc bảng và khóa liên kết trong AMOS cho các bảng liên quan đến Work Package và Task Card.
+```
+```text
+Viết câu lệnh SQL lấy toàn bộ Work Order đang mở của các tàu A321 kèm mô tả Text Header và thông tin Sign-off.
+```
+
+* **Hoặc tra cứu nhanh Schema AMOS bằng dòng lệnh (PowerShell):**
+```powershell
+# Tra cứu chi tiết một bảng cụ thể (ví dụ: event_header)
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\viet-code-sql-amos\scripts\schema_search.py" --table event_header
+
+# Tìm kiếm các bảng theo từ khóa
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\viet-code-sql-amos\scripts\schema_search.py" --keyword "workorder"
+```
+
+---
+
+## ⚠️ Quy Định Mở Rộng & Thêm Kỹ Năng Mới (Skills)
+
+> [!IMPORTANT]
+> **Nguyên tắc phê duyệt trước:** Trợ lý AI và các lập trình viên **BẮT BUỘC phải hỏi ý kiến người dùng và nhận được sự đồng ý/xác nhận trước khi thêm bất kỳ kỹ năng (skill) mới nào** vào plugin.
+>
+> Khi đề xuất kỹ năng mới, cần trình bày rõ:
+> 1. Tên kỹ năng và mục tiêu/nghiệp vụ kỹ thuật hỗ trợ.
+> 2. Cấu trúc thư mục (`SKILL.md`, `scripts/`, `references/`, `resources/`).
+> 3. Lý do cần tạo kỹ năng mới thay vì cập nhật các kỹ năng hiện có.
+>
+> Tuyệt đối không tự ý khởi tạo thư mục skill hoặc can thiệp cấu hình hệ thống khi chưa có phê duyệt từ người dùng.
+
+
+

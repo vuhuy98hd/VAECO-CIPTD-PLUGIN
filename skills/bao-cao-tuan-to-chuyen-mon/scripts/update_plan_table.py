@@ -73,9 +73,18 @@ def set_cell(cell, text: str, align):
 def find_files(week: int, custom_docx: Optional[str], custom_excel: Optional[str]):
     # 1. Tìm file Word
     word_filename = f"BAO CAO TUAN {week}-2026 TO GALA.docx"
-    local_word = Path(word_filename)
-    if not local_word.exists():
-        local_word = Path(__file__).parent.parent / word_filename
+    local_candidates = [
+        Path(word_filename),
+        Path(__file__).parent / word_filename,
+        Path(__file__).parent.parent / word_filename,
+    ]
+    local_word = None
+    for cand in local_candidates:
+        if cand.exists():
+            local_word = cand
+            break
+    if not local_word:
+        local_word = Path(__file__).parent / word_filename
 
     network_word = NETWORK_ROOT / f"TUAN {week}" / word_filename
 
@@ -91,6 +100,7 @@ def find_files(week: int, custom_docx: Optional[str], custom_excel: Optional[str
             target_word = local_word
     elif network_word.exists():
         target_word = network_word
+        shutil.copy2(network_word, local_word)
     elif local_word.exists():
         target_word = local_word
     else:
@@ -100,6 +110,7 @@ def find_files(week: int, custom_docx: Optional[str], custom_excel: Optional[str
     excel_candidates = [
         Path(custom_excel) if custom_excel else None,
         Path("Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx"),
+        Path(__file__).parent / "Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx",
         Path(__file__).parent.parent / "Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx",
         NETWORK_ROOT / "Copy of SO LIEU BAO CAO HANG TUAN-copy.xlsx",
     ]
@@ -137,35 +148,66 @@ def extract_plan_from_table_1(doc: docx.Document, sheet1_items: List[Dict]) -> L
     t1 = doc.tables[1]
     results = []
 
+    pattern_with_code = re.compile(
+        r"([A-Z]\d{3})\s+([A-Z0-9/]+)[:\s]+.*?(KP|Khắc phục|T/S).*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+        re.IGNORECASE,
+    )
+    pattern_no_code = re.compile(
+        r"([A-Z]\d{3})[:\s]+.*?(KP|Khắc phục|T/S).*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+        re.IGNORECASE,
+    )
+
     for r in t1.rows[1:]:
         if len(r.cells) <= 4:
             continue
+        dev_context = r.cells[2].text.strip().upper() if len(r.cells) > 2 else ""
         solution_cell_text = r.cells[4].text
         for line in solution_cell_text.split("\n"):
             line_str = line.strip()
             if not line_str:
                 continue
-            m = REGEX_SYNTAX.search(line_str)
-            if not m:
+            
+            m1 = pattern_with_code.search(line_str)
+            m2 = pattern_no_code.search(line_str)
+
+            ac_m, code_m, act_m, sta_m, dt_m = None, None, None, None, None
+            if m1:
+                ac_m, code_m, act_m, sta_m, dt_m = m1.groups()
+            elif m2:
+                ac_m, act_m, sta_m, dt_m = m2.groups()
+            else:
                 continue
 
-            ac_m, code_m, pre, act, mid, sta_m, dt_m = m.groups()
             matched_it = None
-            code_clean = code_m.replace("C/", "").replace("C", "").strip()
+            if code_m:
+                code_clean = code_m.replace("C/", "").replace("C", "").strip()
+                for it in sheet1_items:
+                    it_ac = str(it.get("AC") or "").strip().upper()
+                    it_desc = str(it.get("Description") or "")
+                    it_wo = str(it.get("WO") or "")
+                    if it_ac == ac_m.upper() and (
+                        code_m in it_desc
+                        or code_clean in it_desc
+                        or code_m in it_wo
+                        or code_clean in it_wo
+                    ):
+                        matched_it = it
+                        break
 
-            for it in sheet1_items:
-                it_ac = str(it.get("AC") or "").strip().upper()
-                it_desc = str(it.get("Description") or "")
-                it_wo = str(it.get("WO") or "")
-                if it_ac == ac_m.upper() and (
-                    code_m in it_desc
-                    or code_clean in it_desc
-                    or code_m in it_wo
-                    or code_clean in it_wo
-                ):
-                    matched_it = it
-                    break
+            # Nếu chưa khớp theo mã, đối chiếu theo Tàu và Thiết bị tương ứng trong dòng Table 1
+            if not matched_it and dev_context:
+                for it in sheet1_items:
+                    it_ac = str(it.get("AC") or "").strip().upper()
+                    it_dev = str(it.get("CHI TIẾT/THIẾT BỊ ẢNH HƯỞNG") or "").upper()
+                    if it_ac == ac_m.upper():
+                        for dev_kw in ["OVEN", "CHILLER", "FRIDGE", "FAUCET", "VENT VALVE", "TOILET", "BOILER", "COFFEE"]:
+                            if dev_kw in dev_context and dev_kw in it_dev:
+                                matched_it = it
+                                break
+                    if matched_it:
+                        break
 
+            # Fallback: đối chiếu theo Tàu
             if not matched_it:
                 for it in sheet1_items:
                     if str(it.get("AC") or "").strip().upper() == ac_m.upper():

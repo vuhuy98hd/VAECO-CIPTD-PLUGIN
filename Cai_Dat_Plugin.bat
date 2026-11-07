@@ -1,11 +1,11 @@
-@echo off
+﻿@echo off
 chcp 65001 >nul
 echo ========================================================
 echo   CAI DAT VAECO SKILLS PLUGIN CHO GOOGLE ANTIGRAVITY
 echo ========================================================
 echo.
 
-set "TARGET_DIR=%USERPROFILE%\.gemini\config\plugins\vaeco-skills-plugin"
+set "TARGET_DIR=%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin"
 set "SOURCE_DIR=%~dp0"
 if "%SOURCE_DIR:~-1%"=="\" set "SOURCE_DIR=%SOURCE_DIR:~0,-1%"
 
@@ -38,3 +38,4 @@ if %ERRORLEVEL% LEQ 1 (
 
 echo.
 pause
+

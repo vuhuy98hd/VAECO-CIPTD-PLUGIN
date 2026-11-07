@@ -26,7 +26,7 @@ service_account.json
 ```
 Đặt vào thư mục:
 ```
-F:\ANTIGRAVITY PROJECT\36. AGENT SKILL KHOANG C YD\service_account.json
+%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\tong-hop-so-lieu-hong-hoc-c-yd\service_account.json
 ```
 
 ---
@@ -46,8 +46,8 @@ F:\ANTIGRAVITY PROJECT\36. AGENT SKILL KHOANG C YD\service_account.json
 ## Kiểm tra kết nối
 
 Chạy lệnh sau trong terminal để kiểm tra:
-```bash
-python "F:\ANTIGRAVITY PROJECT\36. AGENT SKILL KHOANG C YD\scripts\build_tong_hop_report.py" --help
+```powershell
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-citpd-plugin\skills\tong-hop-so-lieu-hong-hoc-c-yd\scripts\build_tong_hop_report.py" --help
 ```
 
 > [!IMPORTANT]
