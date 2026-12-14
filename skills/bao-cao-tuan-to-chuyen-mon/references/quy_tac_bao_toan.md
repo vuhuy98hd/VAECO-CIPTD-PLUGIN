@@ -40,3 +40,14 @@ Tại bất kỳ tuần $W$ nào, các chỉ số phải tuân thủ nghiêm ng�
 - **Bảo toàn dữ liệu cache đồ thị OpenXML**:
   - Đồng bộ trục hoành (`<c:cat>`) cho 100% các series trong cùng biểu đồ, tuyệt đối không để lệch tuần giữa các series.
   - Xử lý giá trị công thức Excel: Cột 11 (`Hỏng hóc phát sinh`) và Cột 12 (`Hỏng hóc khắc phục`) là công thức `=I+J` và `=H+J`. Khi đọc bằng OpenXML / openpyxl `data_only=True`, nếu ô chưa được Excel tính toán trả về `None` hoặc công thức thô, script phải tự động tính toán từ các số liệu gốc (`ADD phát sinh + KPN` và `ADD khắc phục + KPN`) để nạp vào `<c:numCache>`, ngăn chặn lỗi biểu đồ phát sinh và KPN bị rỗng/trắng.
+
+---
+
+## 4. Quy Chuẩn Định Dạng Bảng Word & Chống Giãn Ô (Table Cell Spacing)
+- Khi thực hiện gộp ô dọc (`cell.merge()`) hoặc ghi đè nội dung ô, OpenXML và thư viện `python-docx` gom tất cả các thẻ đoạn văn `<w:p>` từ các ô con vào ô cha.
+- **Quy tắc xử lý sạch DOM**: Tuyệt đối không dùng `p.text = ""` để làm rỗng đoạn văn thừa (vì Word vẫn render thẻ `<w:p>` rỗng thành một dòng trắng 12pt). Bắt buộc phải xóa triệt để khỏi cây DOM XML:
+  ```python
+  for p_extra in list(cell.paragraphs[1:]):
+      p_extra._p.getparent().remove(p_extra._p)
+  ```
+- Đảm bảo mỗi ô dữ liệu chỉ chứa đúng 1 đoạn văn chuẩn (`font: Times New Roman, size: 12pt`), giữ cho bảng luôn gọn gàng, co giãn tự nhiên theo nội dung text thực tế.

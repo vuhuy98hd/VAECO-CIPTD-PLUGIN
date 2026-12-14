@@ -72,6 +72,7 @@ flowchart TD
    - **Bảng 0 (21 chỉ số)**: Cập nhật đầy đủ số liệu kỳ trước ($W-1$) và kỳ này ($W$).
    - **4 Biểu đồ (Dải 6 tuần gần nhất $W-5 \rightarrow W$)**: Cập nhật cả công thức `<c:f>` và bộ đệm OpenXML `<c:numCache>`, `<c:strCache>`. Xử lý tự động tính toán tổng `ADD phát sinh + KPN` và `ADD khắc phục + KPN` để chống trắng/lỗi biểu đồ.
    - **Bảng 1 (Cách A - Động theo đội tàu)**: Gom nhóm theo 4 đội tàu, đếm số lượng item. Điền sẵn bản nháp thông tin gợi ý từ cột `VƯỚNG MẮC/GIẢI PHÁP` và `Kế hoạch khắc phục` của Excel để kỹ sư có cơ sở rà soát.
+   - **Quy chuẩn chống giãn bảng (WordprocessingML)**: Khi merge ô STT và Tên đội tàu, bắt buộc xóa triệt để các thẻ đoạn văn rỗng (`p._p.getparent().remove(p._p)`) thay vì chỉ gán chuỗi rỗng `p.text = ""` để tránh cộng dồn dòng trống `<w:p>` gây giãn chiều cao bảng.
 
 ---
 

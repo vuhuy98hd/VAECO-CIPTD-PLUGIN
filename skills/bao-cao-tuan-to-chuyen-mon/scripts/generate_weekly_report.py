@@ -137,14 +137,14 @@ def set_cell_formatted_text(cell, text: str, bold=None, align=None, size=SIZE_BO
     if p.runs:
         p.runs[0].text = text
         set_run_font(p.runs[0], font_name=FONT_FAMILY, size=size, bold=target_bold)
-        for r in p.runs[1:]:
-            r.text = ""
+        for r in list(p.runs[1:]):
+            r._r.getparent().remove(r._r)
     else:
         run = p.add_run(text)
         set_run_font(run, font_name=FONT_FAMILY, size=size, bold=target_bold)
 
-    for p_extra in cell.paragraphs[1:]:
-        p_extra.text = ""
+    for p_extra in list(cell.paragraphs[1:]):
+        p_extra._p.getparent().remove(p_extra._p)
 
 
 def find_row_by_label(ws, target_labels: List[str]) -> Optional[int]:

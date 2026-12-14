@@ -16,9 +16,12 @@ Cú pháp nhận diện trong Bảng 1:
 
 import argparse
 import copy
+import csv
+import io
 import re
 import shutil
 import sys
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -30,12 +33,16 @@ import openpyxl
 FONT_FAMILY = "Times New Roman"
 SIZE_BODY = Pt(12)
 
+DEFAULT_GSHEET_URL = (
+    "https://docs.google.com/spreadsheets/d/1h--7S7f4idpAiwg2Vsia-09dCJyeV0mZOC8K3rZ5gGY/export?format=csv&gid=148593767"
+)
+
 NETWORK_ROOT = Path(
     r"\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
 )
 
 REGEX_SYNTAX = re.compile(
-    r"([A-Z]\d{3})\s+([A-Z0-9/]+)[:\s]+(.*?)(KP|Khắc phục|T/S)(.*?)(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+    r"([A-Z]\d{3})\s+(C/\s*\d+|[A-Z0-9/]+)[:\s]+(.*?)(KP|Khắc phục|T/?S)\b(.*?)(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
     re.IGNORECASE,
 )
 
@@ -59,15 +66,15 @@ def set_cell(cell, text: str, align):
     if p.runs:
         run = p.runs[0]
         run.text = text
-        for r in p.runs[1:]:
-            r.text = ""
+        for r in list(p.runs[1:]):
+            r._r.getparent().remove(r._r)
     else:
         run = p.add_run(text)
     run.font.name = FONT_FAMILY
     run.font.size = SIZE_BODY
     run.bold = False
-    for p_extra in cell.paragraphs[1:]:
-        p_extra.text = ""
+    for p_extra in list(cell.paragraphs[1:]):
+        p_extra._p.getparent().remove(p_extra._p)
 
 
 def find_files(week: int, custom_docx: Optional[str], custom_excel: Optional[str]):
@@ -142,6 +149,29 @@ def load_sheet1_items(excel_path: Path) -> List[Dict]:
     return items
 
 
+def load_gsheet_items(url: str = DEFAULT_GSHEET_URL) -> List[Dict]:
+    """Tải bổ sung dữ liệu trực tiếp từ Google Sheets MAIN1 phòng trường hợp Excel chưa đồng bộ tuần mới."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = resp.read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(data))
+        open_items, closed_items = [], []
+        for raw_row in reader:
+            row = {k.strip(): v for k, v in raw_row.items() if k}
+            if not row.get("WO"):
+                continue
+            state = str(row.get("STATE") or "").strip().lower()
+            if state == "open":
+                open_items.append(row)
+            else:
+                closed_items.append(row)
+        return open_items + closed_items
+    except Exception as e:
+        print(f"      [Cảnh báo] Không tải được dữ liệu bổ sung từ MAIN1: {e}")
+        return []
+
+
 def extract_plan_from_table_1(doc: docx.Document, sheet1_items: List[Dict]) -> List[Dict]:
     if len(doc.tables) < 2:
         return []
@@ -149,11 +179,11 @@ def extract_plan_from_table_1(doc: docx.Document, sheet1_items: List[Dict]) -> L
     results = []
 
     pattern_with_code = re.compile(
-        r"([A-Z]\d{3})\s+([A-Z0-9/]+)[:\s]+.*?(KP|Khắc phục|T/S).*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+        r"([A-Z]\d{3})\s+(C/\s*\d+|[A-Z0-9/]+)[:\s]+.*?(KP|Khắc phục|T/?S)\b.*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
         re.IGNORECASE,
     )
     pattern_no_code = re.compile(
-        r"([A-Z]\d{3})[:\s]+.*?(KP|Khắc phục|T/S).*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
+        r"([A-Z]\d{3})[:\s]+.*?(KP|Khắc phục|T/?S)\b.*?(HAN|SGN)\s+(\d{1,2}/\d{1,2}(?:/\d{2,4})?)",
         re.IGNORECASE,
     )
 
@@ -180,19 +210,22 @@ def extract_plan_from_table_1(doc: docx.Document, sheet1_items: List[Dict]) -> L
 
             matched_it = None
             if code_m:
-                code_clean = code_m.replace("C/", "").replace("C", "").strip()
-                for it in sheet1_items:
-                    it_ac = str(it.get("AC") or "").strip().upper()
-                    it_desc = str(it.get("Description") or "")
-                    it_wo = str(it.get("WO") or "")
-                    if it_ac == ac_m.upper() and (
-                        code_m in it_desc
-                        or code_clean in it_desc
-                        or code_m in it_wo
-                        or code_clean in it_wo
-                    ):
-                        matched_it = it
-                        break
+                code_norm = re.sub(r"\s+", "", code_m.upper())
+                code_clean = code_norm.replace("C/", "").lstrip("C").strip()
+                if code_clean:
+                    for it in sheet1_items:
+                        it_ac = str(it.get("AC") or "").strip().upper()
+                        it_desc = str(it.get("Description") or "").upper()
+                        it_wo = str(it.get("WO") or "").strip().upper()
+                        if it_ac == ac_m.upper() and (
+                            code_norm in it_desc
+                            or code_clean in it_desc
+                            or code_norm in it_wo
+                            or code_clean == it_wo
+                            or code_clean in it_wo
+                        ):
+                            matched_it = it
+                            break
 
             # Nếu chưa khớp theo mã, đối chiếu theo Tàu và Thiết bị tương ứng trong dòng Table 1
             if not matched_it and dev_context:
@@ -217,7 +250,7 @@ def extract_plan_from_table_1(doc: docx.Document, sheet1_items: List[Dict]) -> L
             if not matched_it:
                 continue
 
-            is_kp = any(k in line_str.upper() for k in ["KP", "KHẮC PHỤC"])
+            is_kp = any(k in act_m.upper() for k in ["KP", "KHẮC PHỤC"])
             plan_action = "RECTIFY ADD" if is_kp else "T/S ADD"
             date_clean = f"{dt_m}/26" if len(dt_m.split("/")) == 2 else dt_m
 
@@ -284,7 +317,16 @@ def main():
     print(f"      File Excel nguồn:        {target_excel.name}")
 
     sheet1_items = load_sheet1_items(target_excel)
-    print(f"[2/4] Đã nạp {len(sheet1_items)} item ADD CLDV từ Sheet1.")
+    existing_wos = {str(it.get("WO") or "").strip() for it in sheet1_items}
+    gsheet_items = load_gsheet_items()
+    added_from_gsheet = 0
+    for it in gsheet_items:
+        wo = str(it.get("WO") or "").strip()
+        if wo and wo not in existing_wos:
+            sheet1_items.append(it)
+            existing_wos.add(wo)
+            added_from_gsheet += 1
+    print(f"[2/4] Đã nạp {len(sheet1_items)} item ADD CLDV (Sheet1 + {added_from_gsheet} bổ sung từ MAIN1).")
 
     doc = docx.Document(target_word)
     plan_items = extract_plan_from_table_1(doc, sheet1_items)
