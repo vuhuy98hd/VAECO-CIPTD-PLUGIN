@@ -1,30 +1,31 @@
 @echo off
 chcp 65001 >nul
-echo ================================================================
-echo   [PHA 2] CẬP NHẬT BẢNG 5 KẾ HOẠCH TUẦN TỚI TỪ BẢNG 1 (CiTPD)
-echo ================================================================
-echo.
-echo Lưu ý: Hãy chắc chắn bạn đã lưu file Word sau khi nhập cột Giải pháp Bảng 1.
-echo.
+setlocal
+set "SCRIPT_DIR=%~dp0scripts"
+set "NET_DIR=\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026"
+set "EXCEL_FILE=%NET_DIR%\SO LIEU BAO CAO.xlsx"
 
-cd /d "%~dp0"
+echo ========================================================
+echo   PHA 2 - TINH LAI BANG 0 & CAP NHAT BANG 5 (VERSION 2)
+echo ========================================================
+set /p WEEK="Nhap so tuan bao cao (VD: 51): "
+if "%WEEK%"=="" exit /b 1
 
-set /p WEEK_INPUT="Nhập số tuần báo cáo (ví dụ: 44, để trống mặc định là 44): "
-if "%WEEK_INPUT%"=="" set WEEK_INPUT=44
-
-echo.
-echo Đang đọc Bảng 1, trích xuất câu hành động và cập nhật Bảng 5...
-python "scripts\update_plan_table.py" --week %WEEK_INPUT%
-if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo [LỖI] Có lỗi xảy ra trong quá trình cập nhật Bảng 5!
-    pause
-    exit /b %ERRORLEVEL%
+set "DOCX_FILE=%cd%\BAO CAO TUAN %WEEK%-2026 TO GALA.docx"
+if not exist "%DOCX_FILE%" (
+    set "DOCX_FILE=%NET_DIR%\TUAN %WEEK%\BAO CAO TUAN %WEEK%-2026 TO GALA.docx"
 )
 
+python "%SCRIPT_DIR%\update_plan_table.py" --week %WEEK% --docx "%DOCX_FILE%" --excel "%EXCEL_FILE%"
+if errorlevel 1 goto :err
+
 echo.
-echo ================================================================
-echo   [HOÀN TẤT] ĐÃ CẬP NHẬT XONG BẢNG 5 CHO TUẦN %WEEK_INPUT%!
-echo ================================================================
-echo.
+echo [HOAN TAT] Da tinh lai Bang 0 (1.6, 4.6, 5.2) va cap nhat Bang 5.
 pause
+exit /b 0
+
+:err
+echo.
+echo [LOI] Qua trinh gap su co. Vui long kiem tra lai thong bao o tren.
+pause
+exit /b 1

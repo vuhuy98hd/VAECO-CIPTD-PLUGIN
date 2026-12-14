@@ -1,131 +1,78 @@
 ---
 name: bao-cao-tuan-to-chuyen-mon
 description: >-
-  Tự động hóa lập báo cáo tuần chuyên môn (Tổ Galley - Lavatory) cho Chi nhánh Bảo dưỡng Nội thất (CiTPD).
+  Tự động hóa lập báo cáo tuần chuyên môn (Tổ Galley - Lavatory) cho Chi nhánh Bảo dưỡng Nội thất (CiTPD) — Version 2 (Format mới GĐ sửa T12).
   Sử dụng kỹ năng này khi người dùng yêu cầu:
-  1. Lập hoặc cập nhật báo cáo tuần cho Tổ Galley - Lavatory (GALA).
-  2. Đồng bộ số liệu tuần từ Google Sheets (sheet MAIN1) vào file Excel theo định luật bảo toàn VAECO.
-  3. Cập nhật Bảng 0 (21 chỉ số), Bảng 1 (phân rã 4 đội tàu A321, A350, B787, A320), Bảng 5 (kế hoạch tuần tới) và 4 biểu đồ 6 tuần gần nhất vào file Word (.docx).
+  1. Lập hoặc cập nhật báo cáo tuần cho Tổ Galley - Lavatory (GALA) theo form mới T12.
+  2. Đồng bộ số liệu tuần từ Google Sheets (sheet MAIN1) vào file SO LIEU BAO CAO.xlsx (sheet 'BC Tuan REv T12' và 'Sheet1').
+  3. Cập nhật Bảng 0 (38 dòng, 6 nhóm I–VI), Bảng 1 (phân rã động theo đội tàu), Bảng 5 (kế hoạch tuần tới) và 4 biểu đồ 6–8 tuần gần nhất liên kết 'BC Tuan REv T12' vào file Word (.docx).
 ---
 
-# Báo Cáo Tuần Chuyên Môn Tổ Galley - Lavatory (CiTPD)
+# Báo Cáo Tuần Chuyên Môn Tổ Galley - Lavatory (CiTPD) — Version 2 (T12)
 
-Kỹ năng này hướng dẫn Agent tự động hóa toàn diện quy trình lập **Báo cáo tuần chuyên môn** cho Tổ Quản lý hỏng hóc Galley – Lavatory (GALA) thuộc Trung tâm / Chi nhánh Bảo dưỡng Nội thất máy bay (CiTPD - VAECO).
+Kỹ năng tự động hóa toàn diện quy trình lập **Báo cáo tuần chuyên môn** cho Tổ Quản lý hỏng hóc Galley – Lavatory (GALA) theo **Version 2 (Format mới GĐ sửa T12)**.
+
+- **Nguồn dữ liệu Excel chuẩn:** `SO LIEU BAO CAO.xlsx` (`\\10.4.4.14\Chi nhanh BD Noi that\CN Noi That\04. Engineering - Planning Div\17. TO GALLEY LAVATORY\02. BAO CAO\01. BAO CAO TUAN\2026\SO LIEU BAO CAO.xlsx`)
+- **Form Word mẫu chuẩn:** `resources/BAO_CAO_TUAN_MAU_T12.docx` (theo bản `BAO CAO TUAN 50-2026 TO GALA (final).docx`)
 
 ---
 
-## 1. Cấu Trúc Kỹ Năng (Directory Structure)
+## 1. Cấu Trúc Kỹ Năng
 
 ```text
 skills/bao-cao-tuan-to-chuyen-mon/
-├── SKILL.md                          # Tài liệu chỉ dẫn chính cho Agent
+├── SKILL.md                             # Tài liệu chỉ dẫn chính (Version 2 - T12)
+├── Chay_Bao_Cao_Tuan.bat                # Launcher chạy Pha 1 (Sync + Generate)
+├── Cap_Nhat_Ke_Hoach_Tuan.bat           # Launcher chạy Pha 2 (Tính lại Bảng 0 + Bảng 5)
 ├── scripts/
-│   ├── sync_weekly_data.py           # Module 1: Đồng bộ MAIN1 & tính toán Excel
-│   └── generate_weekly_report.py     # Module 2: Sinh file Word & cập nhật 4 biểu đồ
+│   ├── sync_weekly_data.py              # Module 1: Đồng bộ MAIN1 -> BC Tuan REv T12 & Sheet1
+│   ├── generate_weekly_report.py        # Module 2: Sinh Word T12 (Bảng 0 38 dòng + Bảng 1 + 4 biểu đồ)
+│   └── update_plan_table.py             # Module 3: Pha 2 (tính trực tiếp 1.6, 4.6, 5.2 + cập nhật Bảng 5)
 ├── references/
-│   └── quy_tac_bao_toan.md           # Định luật bảo toàn số liệu & quy tắc CLDV
+│   └── quy_tac_bao_toan.md              # Định luật bảo toàn số liệu & quy tắc CLDV
 └── resources/
-    ├── BAO_CAO_TUAN_MAU.docx         # File Word template mẫu
-    └── SO_LIEU_BAO_CAO_HANG_TUAN_MAU.xlsx # File Excel số liệu mẫu
+    ├── BAO_CAO_TUAN_MAU_T12.docx        # Mẫu Word Version 2 (T12)
+    ├── BAO_CAO_TUAN_MAU.docx            # Mẫu Word Version 1 (lưu tham chiếu)
+    └── SO_LIEU_BAO_CAO_HANG_TUAN_MAU.xlsx
 ```
 
 ---
 
-## 2. Quy Trình Xử Lý Chuẩn Hóa 2 Pha (Standard 2-Phase Workflow)
+## 2. Quy Trình 2 Pha (Version 2 - T12)
 
-Để đảm bảo số liệu chuẩn xác và tính linh hoạt trong điều hành thực tế, quy trình được chia thành **2 Pha rõ ràng**:
-
-```mermaid
-flowchart TD
-    subgraph Pha1["PHA 1: Khởi Tạo Báo Cáo Tuần (Tự động)"]
-        S1["Đồng bộ Google Sheets MAIN1 vào Excel<br>python scripts/sync_weekly_data.py --week W"] --> S2["Sinh file Word sơ bộ & cập nhật 4 Biểu đồ 6 tuần<br>python scripts/generate_weekly_report.py --week W"]
-        S2 --> S3["Dựng Bảng 1 (điền sẵn thông tin nền từ cột VƯỚNG MẮC & Kế hoạch)"]
-    end
-    
-    subgraph Review["KỸ SƯ RÀ SOÁT & NHẬP GIẢI PHÁP (Thao tác trên Word)"]
-        R1["Kỹ sư mở file Word, chỉnh sửa Bảng 1 theo cú pháp chuẩn:<br>&lt;Tàu&gt; &lt;Mã ADD&gt; &lt;KP/TS&gt; [tại] &lt;Trạm&gt; &lt;Ngày&gt;<br>Ví dụ: A619 C415 KP tại HAN 29/10, A506 C226 T/S SGN 28/10/26<br>Bấm Lưu (Ctrl+S) file Word"]
-    end
-    
-    subgraph Pha2["PHA 2: Chốt Kế Hoạch Tuần Tới (Bảng 5)"]
-        P2["Chạy: python scripts/update_plan_table.py --week W<br>(hoặc chạy Cap_Nhat_Ke_Hoach_Tuan.bat)"] --> P3["Đọc trực tiếp Bảng 1, parse câu hành động<br>Map với Description từ Sheet1 của Excel<br>Ghi đè Bảng 5 & đồng bộ ổ mạng 10.4.4.14"]
-    end
-
-    Pha1 --> Review --> Pha2
-```
-
----
-
-### PHA 1: Khởi Tạo Báo Cáo & Dựng Khung Số Liệu
-
-1. **Đồng bộ Google Sheets `MAIN1` vào Excel**:
+### Pha 1: Khởi tạo báo cáo tuần
+1. **Đồng bộ `MAIN1` → `SO LIEU BAO CAO.xlsx`:**
    ```bash
-   python scripts/sync_weekly_data.py --week <W>
+   python scripts/sync_weekly_data.py --week <W> --excel "<đường dẫn SO LIEU BAO CAO.xlsx>"
    ```
-   - Lọc dữ liệu Tổ Galley - Lavatory.
-   - Bảo toàn số liệu: Thiết bị CLDV = ADD CLDV; ADD không CLDV = Tồn - CLDV.
-   - Cập nhật số liệu tuần $W$ vào `SO LIEU BAO CAO TUAN 2026`, `ADD DONG MO THEO TUAN` và làm mới danh sách ADD CLDV open vào `Sheet1`.
+   - Lọc dữ liệu Tổ GALA, làm mới danh sách ADD CLDV open vào `Sheet1`.
+   - Tính mục **3.4** (*ADD ảnh hưởng CLDV phát sinh*): lọc từ `MAIN1` có `MUC DO ANH HUONG = Ảnh hưởng CLDV` và `OPEN DATE` (cột C) trong kỳ báo cáo.
+   - Lưu metadata phụ `.t12_meta_w<W>.json`.
+   - *(Tùy chọn `--no-update-rev` để giữ nguyên số liệu hiện có trong `BC Tuan REv T12`, chỉ làm mới `Sheet1` và tính `3.4`.)*
 
-2. **Sinh file Word báo cáo và cập nhật biểu đồ**:
+2. **Sinh báo cáo Word (.docx) & 4 biểu đồ:**
    ```bash
-   python scripts/generate_weekly_report.py --week <W>
+   python scripts/generate_weekly_report.py --week <W> --excel "<SO LIEU BAO CAO.xlsx>" --template "<file tuần trước>" --chart-weeks 7 --interactive
    ```
-   - **Bảng 0 (21 chỉ số)**: Cập nhật đầy đủ số liệu kỳ trước ($W-1$) và kỳ này ($W$).
-   - **4 Biểu đồ (Dải 6 tuần gần nhất $W-5 \rightarrow W$)**: Cập nhật cả công thức `<c:f>` và bộ đệm OpenXML `<c:numCache>`, `<c:strCache>`. Xử lý tự động tính toán tổng `ADD phát sinh + KPN` và `ADD khắc phục + KPN` để chống trắng/lỗi biểu đồ.
-   - **Bảng 1 (Cách A - Động theo đội tàu)**: Gom nhóm theo 4 đội tàu, đếm số lượng item. Điền sẵn bản nháp thông tin gợi ý từ cột `VƯỚNG MẮC/GIẢI PHÁP` và `Kế hoạch khắc phục` của Excel để kỹ sư có cơ sở rà soát.
-   - **Quy chuẩn chống giãn bảng (WordprocessingML)**: Khi merge ô STT và Tên đội tàu, bắt buộc xóa triệt để các thẻ đoạn văn rỗng (`p._p.getparent().remove(p._p)`) thay vì chỉ gán chuỗi rỗng `p.text = ""` để tránh cộng dồn dòng trống `<w:p>` gây giãn chiều cao bảng.
+   - **Bảng 0 (38 dòng, 6 nhóm I–VI):**
+     - `1.2`, `3.1b` (hỏng hóc CLDV), `3.2b` (khắc phục ngay CLDV), `4.2`: kỹ sư tự điền (hoặc nhập nhanh qua `--interactive` / `--item-1-2`, `--item-4-2`).
+     - `1.5 = 1.1 - 1.3`, `4.5 = 4.1 - 4.3`.
+     - **`1.6 = 1.2 - 1.4`**, **`4.6 = 4.2 - 4.4`**, **`5.2 = 4.2 - 2.2`** (tự tính thẳng thành số ngay khi có `1.2` / `4.2`).
+     - **`2.2`**: tự động lấy từ mục **`6.2`** của báo cáo kỳ trước (`--template`).
+     - **`3.4`**: lấy từ `MAIN1` (qua `.t12_meta_w<W>.json` hoặc tải trực tiếp).
+     - Nhóm V (`5.1..5.4`): tự tính `IV - II` có dấu `+/-`.
+   - **4 Biểu đồ (liên kết `BC Tuan REv T12`, 6–8 tuần gần nhất, mặc định 7 tuần `W-6 → W`):**
+     - `chart1.xml`: `Hỏng hóc PHÁT SINH` (Block 1: R2, R3, R4).
+     - `chart2.xml`: `ADD` (Block 2: R2, R3, R4).
+     - `chart3.xml`: `item HỎNG HÓC cldv theo đội tàu` (Block 3: R31–R34).
+     - `chart4.xml`: `ITEM HỎNG HÓC CLDV` (Block 4: R31–R33).
+     - Tự động cập nhật cả `<c:f>` lẫn bộ đệm `<c:strCache>` / `<c:numCache>` và tự tính công thức `+/-` khi `openpyxl` mất cache.
+   - **Bảng 1 (động theo đội tàu):** Tự động tính lại chênh lệch `ADD tồn` & `Item CLDV` so với tuần `W-1`, gom nhóm chi tiết từ `Sheet1`.
 
----
-
-### GIAI ĐOẠN ĐỆM: Kỹ Sư Rà Soát Bảng 1 Trên Word
-
-- Kỹ sư mở file Word `BAO CAO TUAN <W>-2026 TO GALA.docx`.
-- Tại cột **Giải pháp** của Bảng 1, kỹ sư rà soát và chỉnh sửa các hành động cụ thể cho tuần tới theo cú pháp chuẩn:
-  ```text
-  <Tàu> <Mã ADD> [:] <KP / Khắc phục / T/S> [tại] <Trạm> <Ngày>
-  ```
-  *Ví dụ chuẩn:*
-  - `A619 C415 KP tại HAN 29/10`
-  - `A506 C226 T/S SGN 28/10/26`
-  - `A339 C920 T/S SGN 28/10/26`
-  - `A605 C972: T/S và KP tại SGN 29/10`
-  - `A331 C1109 T/S tại HAN 29/10`
-  - `A894 C/10006247 Khắc phục HAN 29/10`
-  - `A892 C/10006276 KP tại SGN 30/10/26`
-- Bấm **Lưu (Ctrl + S)** file Word.
-
----
-
-### PHA 2: Chốt Kế Hoạch Tuần Tới (Bảng 5)
-
-Kỹ sư chạy script hoặc file batch tiện ích:
+### Pha 2: Tính lại Bảng 0 & chốt Kế hoạch tuần tới (Bảng 5)
+Sau khi kỹ sư điền `1.2`, `4.2`, `3.1b`, `3.2b` và chỉnh sửa cột **Giải Pháp** trong Bảng 1 (cú pháp `<Tàu> <Mã ADD> <KP/Khắc phục/T/S> [tại] <HAN/SGN> <Ngày>`) rồi lưu Word:
 ```bash
-python scripts/update_plan_table.py --week <W>
-# Hoặc nhấp đúp file: Cap_Nhat_Ke_Hoach_Tuan.bat
+python scripts/update_plan_table.py --week <W> --docx "<file Word>" --excel "<SO LIEU BAO CAO.xlsx>"
 ```
-*Nhiệm vụ của script:*
-1. Tự động tìm và đọc file Word (ưu tiên phiên bản mới nhất giữa Local và Ổ mạng nội bộ `10.4.4.14`).
-2. Quét toàn bộ cột Giải pháp của Bảng 1 bằng Regex nhận diện cú pháp chuẩn.
-3. Đối chiếu `Tàu` và `Mã ADD` với `Sheet1` trong file Excel:
-   - Cột **DEFECT**: Lấy trọn vẹn nội dung cột `Description` từ `Sheet1`.
-   - Cột **PLAN**: Có `KP` hoặc `Khắc phục` $\rightarrow$ gán `RECTIFY ADD`; có `T/S` $\rightarrow$ gán `T/S ADD`.
-   - Cột **DATE**: Lấy ngày từ câu (chuẩn hóa `DD/MM/YY`).
-   - Cột **STATION**: Lấy trạm (`HAN` hoặc `SGN`).
-   - Cột **Wo No** & **OPEN DATE**: Lấy chính xác từ `Sheet1`.
-4. Ghi đè vào Bảng 5 (clone row bảo toàn 100% border, font Times New Roman 12pt, căn giữa các cột ngày/trạm/loại, căn trái WO/Defect).
-5. Tự động đồng bộ 2 chiều: lưu cục bộ và ghi vào thư mục `TUAN <W>` trên ổ mạng CiTPD.
-
----
-
-## 3. Các Tham Số Dòng Lệnh Của Script
-
-### `sync_weekly_data.py`:
-- `--week <W>`: Số tuần cần cập nhật (bắt buộc, ví dụ: `--week 44`).
-- `--excel <path>`: Đường dẫn file Excel số liệu (mặc định tìm file `*SO LIEU BAO CAO HANG TUAN*.xlsx`).
-- `--kpn <number>`: Chỉ định cụ thể số lượng KPN (nếu không truyền sẽ chọn ngẫu nhiên 28-32).
-- `--dry-run`: Chạy thử nghiệm tính toán, không ghi đè vào Excel.
-
-### `generate_weekly_report.py`:
-- `--week <W>`: Số tuần cần tạo báo cáo (bắt buộc, ví dụ: `--week 44`).
-- `--excel <path>`: Đường dẫn file Excel đã đồng bộ số liệu.
-- `--template <path>`: File Word mẫu kỳ trước.
-- `--out <path>`: Đường dẫn file Word đầu ra mong muốn.
+- Tự động đọc `1.2`, `4.2`, `2.2`, `1.4`, `4.4` từ Bảng 0 và **ghi thẳng kết quả số** vào **`1.6`**, **`4.6`**, **`5.2`**.
+- Đối chiếu câu hành động trong Bảng 1 với `Sheet1` (fallback `MAIN1`) và cập nhật **Bảng 5**.
